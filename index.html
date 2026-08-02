@@ -3,295 +3,680 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>고등 Basic 27강 - 혼동어휘 & 다의어 마스터</title>
+    <title>워마 고등 베이직 어원 단어장 (1~8강)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* 기본 폰트 및 앱 스타일 */
         @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap');
-        body { font-family: 'Pretendard', sans-serif; background-color: #0f172a; overflow-x: hidden; color: #f8fafc; }
-        ::-webkit-scrollbar { width: 0px; background: transparent; }
+        body { font-family: 'Pretendard', sans-serif; background-color: #f1f5f9; overflow: hidden; }
+        
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: #94a3b8; border-radius: 10px; }
 
-        /* 부드러운 아코디언 애니메이션 */
-        .accordion-content { transition: max-height 0.35s ease-in-out, padding 0.35s ease-in-out, opacity 0.35s ease-in-out; max-height: 0; opacity: 0; overflow: hidden; }
+        .accordion-content { transition: max-height 0.35s ease-in-out, padding 0.35s ease-in-out, opacity 0.3s ease-in-out; max-height: 0; opacity: 0; overflow: hidden; }
         .accordion-content.open { max-height: 400px; opacity: 1; padding-top: 1rem; padding-bottom: 1rem; }
         
-        /* 카드 뒤집기 3D 애니메이션 */
         .perspective-1000 { perspective: 1000px; }
         .transform-style-3d { transform-style: preserve-3d; }
         .backface-hidden { backface-visibility: hidden; }
         .rotate-y-180 { transform: rotateY(180deg); }
         .flip-card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
 
-        /* 모바일 앱 컨테이너 제어 */
-        .app-container { max-width: 480px; margin: 0 auto; background-color: #1e293b; min-height: 100vh; position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
-        
-        /* 다의어/혼동어 포인트 하이라이트 */
-        .highlight-amber { color: #f59e0b; font-weight: 700; }
+        #sidebar { transition: transform 0.3s ease-in-out; }
+        @media (max-width: 768px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+        }
+        .menu-item.active { background-color: #e0e7ff; color: #4338ca; border-right: 4px solid #4338ca; font-weight: 700; }
     </style>
 </head>
-<body>
+<body class="flex h-screen w-full relative text-slate-800">
 
-<div class="app-container flex flex-col h-screen overflow-hidden">
-    
-    <!-- Header -->
-    <header class="bg-slate-900 text-slate-100 p-5 sticky top-0 z-20 flex justify-between items-center shadow-lg border-b border-slate-700">
-        <div>
-            <h1 class="text-xl font-extrabold tracking-tight"><i class="fa-solid fa-bolt text-amber-500 mr-2"></i>메타인지 단어장</h1>
-            <p class="text-xs text-slate-400 mt-1">고등 Basic 27강 <span class="highlight-amber">혼동어휘 & 다의어</span></p>
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900 bg-opacity-50 z-40 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200 z-50 flex flex-col h-full shadow-2xl md:shadow-none flex-shrink-0">
+        <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <h1 class="text-lg font-black text-slate-800 tracking-tight"><i class="fa-solid fa-graduation-cap text-indigo-600 mr-2"></i>고등 베이직</h1>
+            <button onclick="toggleSidebar()" class="md:hidden text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-xl"></i></button>
         </div>
-        <button onclick="toggleMode()" id="modeToggleBtn" class="bg-amber-500 text-slate-900 px-4 py-2 rounded-full text-sm font-bold shadow-md hover:bg-amber-400 transition">
-            <i class="fa-solid fa-clone mr-1"></i> 카드모드
-        </button>
-    </header>
-
-    <!-- Main Content Area (List Mode) -->
-    <main id="listView" class="flex-1 overflow-y-auto p-4 space-y-5 pb-24 bg-slate-800">
-        <!-- 콘텐츠는 JavaScript로 렌더링됩니다 -->
-    </main>
-
-    <!-- Flashcard Mode (Hidden by default) -->
-    <div id="flashcardView" class="hidden absolute inset-0 bg-slate-900 z-30 flex-col pb-10">
-        <!-- 헤더 -->
-        <div class="flex justify-between items-center p-5 text-white">
-            <span id="flashcardCounter" class="text-sm font-bold bg-slate-700 px-4 py-1.5 rounded-full border border-slate-600 text-amber-400">1 / 40</span>
-            <button onclick="toggleMode()" class="text-slate-400 hover:text-amber-400 transition transform hover:rotate-90"><i class="fa-solid fa-xmark text-3xl"></i></button>
+        <div class="flex-1 overflow-y-auto py-4" id="menuContainer">
+            <!-- JS 렌더링 영역 -->
         </div>
+    </aside>
 
-        <!-- 카드 영역 -->
-        <div class="flex-1 flex items-center justify-center p-6 w-full perspective-1000">
-            <div id="flashcard" class="w-full h-[65vh] max-w-sm relative transform-style-3d flip-card-inner cursor-pointer" onclick="flipCard()">
-                
-                <!-- 앞면 (단어) -->
-                <div class="absolute inset-0 w-full h-full bg-slate-800 rounded-3xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] backface-hidden flex flex-col justify-center items-center p-8 text-center border-t-4 border-amber-500">
-                    <span id="cardGroup" class="absolute top-6 text-[0.7rem] font-bold text-slate-900 bg-amber-500 px-3 py-1 rounded-md tracking-wider">그룹</span>
-                    <h2 id="cardWord" class="text-4xl font-black text-slate-100 mb-4 tracking-tight break-words">Word</h2>
-                    <p class="text-slate-400 text-sm mt-6 font-semibold animate-pulse"><i class="fa-solid fa-rotate mr-2"></i>카드를 뒤집어 해설 확인</p>
+    <main class="flex-1 flex flex-col h-full relative min-w-0">
+        <header class="bg-indigo-900 text-white p-4 flex justify-between items-center shadow-md z-20">
+            <div class="flex items-center">
+                <button onclick="toggleSidebar()" class="md:hidden mr-4 text-white hover:text-indigo-200 transition">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div>
+                    <h2 id="currentLessonTitle" class="text-lg font-bold">학습할 단원을 선택하세요</h2>
+                    <p id="currentBookTitle" class="text-xs text-indigo-300 mt-0.5">고등 베이직 (1~8강)</p>
                 </div>
+            </div>
+            <button onclick="toggleFlashcardMode()" id="modeToggleBtn" class="bg-indigo-700 bg-opacity-50 text-white px-3 py-1.5 rounded-full text-sm font-semibold shadow-sm hover:bg-indigo-600 transition hidden border border-indigo-500">
+                <i class="fa-solid fa-clone mr-1"></i> 카드모드
+            </button>
+        </header>
 
-                <!-- 뒷면 (뜻, 어원, 동계어) -->
-                <div class="absolute inset-0 w-full h-full bg-slate-700 rounded-3xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] backface-hidden rotate-y-180 flex flex-col p-6 text-slate-200 overflow-y-auto border-t-4 border-emerald-400">
-                    <h2 id="cardWordBack" class="text-2xl font-bold mb-2 border-b border-slate-500 pb-2 text-amber-400">Word</h2>
-                    <p id="cardMeaning" class="text-xl font-black mb-5 text-slate-100">의미</p>
-                    
-                    <div class="bg-slate-800 rounded-xl p-4 mb-4 shadow-inner border border-slate-600">
-                        <p class="text-[0.7rem] text-emerald-400 mb-2 font-bold uppercase tracking-wider"><i class="fa-solid fa-lightbulb mr-1"></i> 메타인지 해설 (Semantic Shift)</p>
-                        <p id="cardRoot" class="text-[0.9rem] leading-relaxed text-slate-300 font-medium break-keep">어원 설명</p>
-                    </div>
-                    
-                    <div class="bg-slate-800 rounded-xl p-4 shadow-inner border border-slate-600">
-                        <p class="text-[0.7rem] text-sky-400 mb-2 font-bold uppercase tracking-wider"><i class="fa-solid fa-link mr-1"></i> 동계어 (Family)</p>
-                        <p id="cardCognates" class="text-sm font-medium text-slate-400">동계어 설명</p>
-                    </div>
-                </div>
+        <div id="listView" class="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-50 space-y-4 pb-24">
+            <div class="flex flex-col items-center justify-center h-full text-slate-400">
+                <i class="fa-solid fa-book-open text-6xl mb-4 text-slate-200"></i>
+                <p class="font-medium text-lg">사이드바에서 단원을 선택해주세요.</p>
             </div>
         </div>
 
-        <!-- 네비게이션 컨트롤 -->
-        <div class="flex justify-center items-center space-x-8 px-6 pb-4">
-            <button onclick="prevCard()" class="w-16 h-16 rounded-full bg-slate-800 text-slate-300 flex justify-center items-center active:bg-slate-600 hover:bg-slate-700 transition shadow-lg border border-slate-600 hover:text-amber-400">
-                <i class="fa-solid fa-chevron-left text-2xl"></i>
-            </button>
-            <button onclick="nextCard()" class="w-16 h-16 rounded-full bg-amber-500 text-slate-900 flex justify-center items-center active:bg-amber-400 hover:bg-amber-400 transition shadow-[0_0_20px_rgba(245,158,11,0.3)] font-bold">
-                <i class="fa-solid fa-chevron-right text-2xl"></i>
-            </button>
-        </div>
-    </div>
-</div>
+        <div id="flashcardView" class="hidden absolute inset-0 bg-slate-900 z-30 flex-col pb-10 pt-16">
+            <div class="flex justify-between items-center px-6 pb-4 text-white">
+                <span id="flashcardCounter" class="text-sm font-bold bg-slate-800 px-4 py-1.5 rounded-full border border-slate-600 text-indigo-300 shadow-inner">0 / 0</span>
+                <button onclick="toggleFlashcardMode()" class="text-slate-400 hover:text-white transition transform hover:rotate-90"><i class="fa-solid fa-xmark text-3xl"></i></button>
+            </div>
 
-<script>
-    // 고등 Basic 27강 40단어 (혼동어휘, 다의어 완벽 분석)
-    const db = [
-        // 그룹 1: 철자가 비슷해 헷갈리는 혼동어휘 1
-        { word: "principal", meaning: "주요한, 주된; 교장", root: "[암기팁] pal(친구)로 끝남! -> 학교에서 으뜸가는(prim) 친구(pal)는 '교장선생님'.", cognates: "prime(주요한), primary(첫째의)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "principle", meaning: "원리, 원칙", root: "[암기팁] ple(규칙)로 끝남! -> 세상이 돌아가는 첫 번째(prim) 법칙이나 '원리(rule/ple)'.", cognates: "principal(주요한, 교장)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "compliment", meaning: "칭찬, 칭찬하다", root: "[암기팁] i 가 들어감! -> 'I(나)를 칭찬해줘!' 상대방의 기분을 완전(com) 채워(pli)주는 말.", cognates: "comply(따르다)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "complement", meaning: "보완, 보충, 보완하다", root: "[암기팁] e 가 들어감! -> 부족함을 완전하게(com) 채워주는(ple) 요소(element).", cognates: "complete(완성하다), plenty(풍부함)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "successful", meaning: "성공적인", root: "suc(아래에서) + cess(가다) + ful(가득찬) -> 목표를 향해 끝까지 나아가 결과가 꽉 찬(성공적인).", cognates: "success(성공), succeed(성공하다)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "successive", meaning: "잇따른, 연속하는", root: "suc(아래에서) + cess(가다) + ive -> 왕위나 자리를 아래에서부터 위로 계속 이어받아 '연속하는'.", cognates: "succession(연속, 계승)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "cooperation", meaning: "협력, 협동", root: "co(함께) + oper(일하다) + ation -> 너와 내가 힘을 합쳐 함께 일하는 '협력'.", cognates: "operate(작동하다, 수술하다)", group: "1. 헷갈리는 철자 (혼동어휘)" },
-        { word: "corporation", meaning: "기업, 회사, 법인, 조합", root: "corpor(몸, 단체) + ation -> 수많은 사람들이 모여 법적으로 하나의 몸통(단체)을 이룬 '기업'.", cognates: "corpse(시체), incorporate(포함하다)", group: "1. 헷갈리는 철자 (혼동어휘)" },
+            <div class="flex-1 flex items-center justify-center p-6 w-full perspective-1000">
+                <div id="flashcard" class="w-full h-[65vh] max-w-sm relative transform-style-3d flip-card-inner cursor-pointer" onclick="flipCard()">
+                    <!-- 앞면 -->
+                    <div class="absolute inset-0 w-full h-full bg-white rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] backface-hidden flex flex-col justify-center items-center p-8 text-center border-b-8 border-indigo-500">
+                        <span id="cardGroup" class="absolute top-6 text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">그룹</span>
+                        <h2 id="cardWord" class="text-4xl font-black text-slate-800 mb-4 tracking-tight break-words">Word</h2>
+                        <p class="text-slate-400 text-sm mt-8 font-semibold animate-pulse"><i class="fa-solid fa-hand-pointer mr-2"></i>탭하여 뜻/어원 확인</p>
+                    </div>
 
-        // 그룹 2: 철자가 비슷해 헷갈리는 혼동어휘 2
-        { word: "initiate", meaning: "시작하다, 개시하다", root: "in(안으로) + it(가다) + ate -> 처음으로 어떤 일의 영역 안으로 발을 들이며 '시작하다'.", cognates: "initial(처음의), exit(출구 - 밖으로 가다)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "imitate", meaning: "모방하다, 흉내 내다", root: "imago(이미지) + ate -> 남의 행동이나 이미지를 사진 찍듯 그대로 따라 하며 '흉내 내다'.", cognates: "image(이미지), imitation(모조품)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "absorb", meaning: "흡수하다; (마음을) 빼앗다", root: "ab(멀리) + sorb(빨아들이다) -> 스폰지가 물을 쏙 빨아들이듯, 지식이나 관심을 완전히 '흡수하다'.", cognates: "absorption(흡수)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "absurd", meaning: "터무니없는, 불합리한", root: "ab(강조) + surd(귀머거리의) -> 남의 말을 전혀 안 듣는 꽉 막힌 사람처럼, 이치에 안 맞고 '터무니없는'.", cognates: "surd(무리수 - 수학용어)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "carve", meaning: "조각하다, 썰다", root: "고대 영어 ceorfan(자르다) -> 나무나 돌의 표면을 칼로 파내고 잘라서 모양을 '조각하다'.", cognates: "carving(조각품)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "curve", meaning: "곡선, 커브", root: "라틴어 curvus(구부러진) -> 직선이 아니라 활처럼 둥글게 구부러진 '곡선'.", cognates: "curvature(곡률)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "flame", meaning: "불꽃, 화염", root: "라틴어 flamma(불꽃) -> 활활 타오르는 '불꽃'.", cognates: "flammable(가연성의)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-        { word: "frame", meaning: "뼈대, 틀, 액자", root: "고대 영어 framian(만들다) -> 어떤 물건을 지탱하기 위해 쓸모 있게 짜 맞춘 '뼈대'나 '틀'.", cognates: "framework(체제, 뼈대)", group: "2. 헷갈리는 철자 (혼동어휘)" },
-
-        // 그룹 3: 뜻을 구별해야 하는 3형제 단어들
-        { word: "inquire", meaning: "묻다, 조사하다", root: "in(안으로) + quir(구하다) -> 궁금증을 해결하기 위해 사건의 안쪽을 깊이 파고들며 '질문하다'.", cognates: "require, acquire", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "acquire", meaning: "얻다, 획득하다, 습득하다", root: "ad(~쪽으로) + quir(구하다) -> 내가 원하는 물건이나 지식 쪽으로 손을 뻗어 내 것으로 '획득하다'.", cognates: "inquire, require", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "require", meaning: "필요로 하다, 요구하다", root: "re(다시/강하게) + quir(구하다) -> 어떤 목적을 위해 계속해서 내놓으라고 강하게 '요구하다'.", cognates: "inquire, acquire", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "respectable", meaning: "존경할 만한", root: "respect(존경하다) + able(할 수 있는) -> 훌륭한 인품을 가져서 남들로부터 존경받을 '자격이 있는'.", cognates: "respect(존경), respectful(공손한)", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "respective", meaning: "각각의", root: "respect(주의, 개별성) + ive -> 전체를 뭉뚱그리지 않고, 구성원 하나하나를 따로따로 뒤돌아보는 '각각의'.", cognates: "respectively(각각, 제각기)", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "lie (1)", meaning: "눕다, 놓여 있다 (lie-lay-lain)", root: "자동사(목적어X). 땅바닥에 내 몸이 스스로 평평하게 뻗어 '눕다'.", cognates: "layer(층 - 놓인 것)", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "lay", meaning: "놓다, 두다, (알을) 낳다 (lay-laid-laid)", root: "타동사(목적어O). 물건이나 아기(알)를 바닥에 조심스럽게 '내려놓다'.", cognates: "lie (눕다)", group: "3. 모양이 비슷한 핵심 동사" },
-        { word: "lie (2)", meaning: "거짓말하다, 거짓말 (lie-lied-lied)", root: "진실이 아닌 말을 꾸며서 '거짓말하다'. (눕다 lie와 철자는 같지만 어원이 다른 단어)", cognates: "liar(거짓말쟁이)", group: "3. 모양이 비슷한 핵심 동사" },
-
-        // 그룹 4: 문맥에 따라 휙휙 바뀌는 다의어 1
-        { word: "present", meaning: "선물; 현재; 참석한; 수여하다", root: "pre(앞에) + sent(존재하다) -> 1. 내 앞의 시간(현재) 2. 내 앞에 있는 사람(참석한) 3. 내 앞에 놓아주는 것(선물).", cognates: "presence(존재, 참석)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "subject", meaning: "주제, 과목; 피실험자; ~될 수 있는", root: "sub(아래에) + ject(던지다) -> 실험이나 토론을 위해 내 아래에 던져진 연구 대상(주제/피실험자).", cognates: "reject(거절하다), object(물건, 반대하다)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "sound", meaning: "소리; ~처럼 들리다; 건전한, 푹", root: "어원 1: sonus(소리) -> 듣는 소리. \n어원 2: sund(건강한) -> 흔들림 없이 '건전한', 깊고 튼튼하게(푹) 자는 상태.", cognates: "sonar(수중 음파 탐지기)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "character", meaning: "성격, 특징, 등장인물, 글자", root: "char(새기다) -> 돌에 깊이 파서 새긴 '글자'처럼, 사람의 마음이나 행동에 지워지지 않게 새겨진 고유한 '성격'.", cognates: "characteristic(특징)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "bill", meaning: "청구서, 계산서, 지폐, 법안, 부리", root: "bulla(둥근 도장) -> 도장이 쾅 찍힌 공식 문서(청구서/법안). '부리'는 새의 뾰족한 입을 뜻하는 별개의 어원.", cognates: "bulletin(게시), bullet(총알)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "contract", meaning: "계약(서); 수축하다; 병에 걸리다", root: "con(함께) + tract(끌다) -> 1. 마음을 끌어 맺는 '계약' 2. 크기가 확 끌어당겨짐 '수축' 3. 병균을 끌어당김 '감염'.", cognates: "attract(끌어당기다), tractor(트랙터)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "bear", meaning: "참다, 견디다; 낳다; (책임을) 지다", root: "고대 영어 beran(나르다) -> 1. 무거운 짐을 몸에 지고 나르다(참다/책임지다). 2. 아이를 품고 있다가 밖으로 나르다(낳다).", cognates: "birth(탄생), burden(짐)", group: "4. 얼굴이 여러 개인 다의어 1" },
-        { word: "count", meaning: "세다, 계산하다; 중요하다, 간주하다", root: "com(함께) + put(생각하다/계산하다) -> 숫자를 세다. 일부러 숫자를 '세어볼 만큼 가치가 있고 중요하다'.", cognates: "computer(컴퓨터), account(계좌, 설명)", group: "4. 얼굴이 여러 개인 다의어 1" },
-
-        // 그룹 5: 문맥에 따라 휙휙 바뀌는 다의어 2 및 숙어
-        { word: "draw", meaning: "그리다, 끌어당기다, (결론을) 도출하다", root: "drag(끌다)와 동일 어원 -> 붓이나 연필을 쭉 끌어서 '그리다', 관심이나 결론을 내 쪽으로 '끌어당기다'.", cognates: "drag(끌다), drawer(서랍 - 당겨 여는 것)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "hold", meaning: "잡고 있다; 개최하다; 수용하다", root: "손으로 꽉 쥐다 -> 어떤 행사나 통제권을 내 손안에 쥐고 있다(개최하다), 그릇 안에 쥐고 있다(수용하다).", cognates: "behold(바라보다), uphold(유지하다)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "grave", meaning: "무덤; 심각한, 중대한", root: "어원 1: græf(파낸 곳) -> 시체를 묻는 '무덤'. \n어원 2: gravis(무거운) -> 분위기가 무겁고 '심각한'.", cognates: "gravity(중력, 심각성), engrave(새기다)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "balance", meaning: "균형, 잔고", root: "bi(둘) + lanx(접시) -> 양팔 저울의 두 접시. 저울이 평형을 이룬 '균형', 쓴 돈과 남은 돈의 차이인 통장 '잔고'.", cognates: "scale(저울 - 연관어)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "defect", meaning: "결함, 결점", root: "de(떨어져) + fect(만들다) -> 공장에서 물건을 만들 때, 부품 하나가 뚝 떨어져 나가서 생긴 치명적인 '결함'.", cognates: "factory(공장), perfect(완벽한)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "defeat", meaning: "패배시키다, 무찌르다; 패배", root: "de(반대로) + feat(행하다) -> 상대방이 이룩해 놓은 성과(feat)를 완전히 부수고 뒤집어버려 '패배시키다'.", cognates: "feature(특징), feat(위업, 솜씨)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "demand", meaning: "~을 요구[요청]하다, 필요로 하다", root: "de(완전히) + mand(명령하다) -> 상대에게 '내 권리이니 당장 내놓으라'고 강하게 명령하며 '요구하다'.", cognates: "command(명령하다), mandatory(의무적인)", group: "5. 얼굴이 여러 개인 다의어 2" },
-        { word: "call off", meaning: "취소하다", root: "call(부르다) + off(떨어져) -> 일하고 있는 사람을 불러서 일터에서 떨어지게(off) 하다 -> 약속이나 일을 '취소하다'.", cognates: "call(부르다), off(분리)", group: "5. 얼굴이 여러 개인 다의어 2" }
-    ];
-
-    let currentCardIndex = 0;
-    let isFlipped = false;
-
-    function renderList() {
-        const listView = document.getElementById('listView');
-        let htmlContent = '';
-        
-        // 그룹핑 로직
-        const groupedData = db.reduce((acc, word) => {
-            if (!acc[word.group]) acc[word.group] = [];
-            acc[word.group].push(word);
-            return acc;
-        }, {});
-
-        // 절대 카운터를 사용하여 모든 아코디언 요소가 100% 고유한 ID를 갖도록 보장 (버그 해결)
-        let absoluteCounter = 0;
-
-        for (const [groupName, groupWords] of Object.entries(groupedData)) {
-            htmlContent += `
-                <div class="mb-8">
-                    <h2 class="text-[0.95rem] font-bold text-amber-500 uppercase tracking-widest mb-4 px-2 border-l-4 border-amber-500 pl-3">
-                        ${groupName}
-                    </h2>
-                    <div class="space-y-3">
-            `;
-            
-            groupWords.forEach((item) => {
-                const id = `word-${absoluteCounter++}`;
-                
-                htmlContent += `
-                    <div class="bg-slate-700 rounded-xl shadow-lg border border-slate-600 overflow-hidden transform transition hover:scale-[1.01]">
-                        <div class="p-4.5 flex justify-between items-center cursor-pointer hover:bg-slate-600 transition" onclick="toggleAccordion('${id}')">
-                            <div class="pl-2">
-                                <h3 class="text-[1.15rem] font-extrabold text-slate-100">${item.word}</h3>
-                                <p class="text-[0.9rem] text-slate-400 mt-1 font-medium">${item.meaning}</p>
-                            </div>
-                            <div class="text-amber-500 w-10 h-10 flex items-center justify-center bg-slate-800 rounded-full shadow-inner border border-slate-600 mr-2">
-                                <i id="icon-${id}" class="fa-solid fa-chevron-down transition-transform duration-300 text-sm"></i>
-                            </div>
-                        </div>
+                    <!-- 뒷면 -->
+                    <div class="absolute inset-0 w-full h-full bg-slate-800 rounded-3xl shadow-2xl backface-hidden rotate-y-180 flex flex-col p-6 text-white overflow-y-auto border border-slate-700">
+                        <h2 id="cardWordBack" class="text-2xl font-bold mb-3 border-b border-slate-600 pb-2 text-indigo-300">Word</h2>
+                        <p id="cardMeaning" class="text-xl font-black mb-4 text-white">의미</p>
                         
-                        <div id="content-${id}" class="accordion-content bg-slate-800 px-5 border-t border-slate-600">
-                            <div class="mb-4">
-                                <span class="inline-block bg-emerald-900/40 text-emerald-400 text-[0.75rem] px-2.5 py-1 rounded-md font-bold mb-2 border border-emerald-800/50">
-                                    <i class="fa-solid fa-lightbulb mr-1"></i>메타인지 어원
-                                </span>
-                                <p class="text-[0.9rem] text-slate-300 leading-relaxed font-medium break-keep">${item.root}</p>
-                            </div>
-                            <div class="pb-3">
-                                <span class="inline-block bg-sky-900/40 text-sky-400 text-[0.75rem] px-2.5 py-1 rounded-md font-bold mb-1 border border-sky-800/50">
-                                    <i class="fa-solid fa-link mr-1"></i>동계어 (Family)
-                                </span>
-                                <p class="text-[0.85rem] text-slate-400 font-semibold">${item.cognates}</p>
-                            </div>
+                        <div class="bg-slate-900 bg-opacity-80 rounded-xl p-4 shadow-inner mb-3 border border-slate-700">
+                            <p class="text-[0.7rem] text-indigo-400 mb-1 font-bold uppercase tracking-wider"><i class="fa-solid fa-seedling mr-1"></i> 메타인지 어원 스토리</p>
+                            <p id="cardRoot" class="text-[0.85rem] leading-relaxed text-slate-300 font-medium break-keep">어원 설명</p>
+                        </div>
+
+                        <div class="bg-slate-900 bg-opacity-80 rounded-xl p-4 shadow-inner border border-slate-700">
+                            <p class="text-[0.7rem] text-teal-400 mb-1 font-bold uppercase tracking-wider"><i class="fa-solid fa-link mr-1"></i> 패밀리 단어 (Cognates)</p>
+                            <p id="cardCognates" class="text-[0.85rem] font-medium text-slate-400">동계어</p>
                         </div>
                     </div>
-                `;
+                </div>
+            </div>
+
+            <div class="flex justify-center items-center space-x-8 px-6 pb-4">
+                <button onclick="prevCard()" class="w-16 h-16 rounded-full bg-slate-700 text-white flex justify-center items-center active:bg-slate-600 hover:bg-slate-600 transition border border-slate-600 shadow-lg">
+                    <i class="fa-solid fa-chevron-left text-2xl"></i>
+                </button>
+                <button onclick="nextCard()" class="w-16 h-16 rounded-full bg-indigo-600 text-white flex justify-center items-center active:bg-indigo-500 hover:bg-indigo-500 transition shadow-[0_0_20px_rgba(79,70,229,0.4)] font-bold border border-indigo-400">
+                    <i class="fa-solid fa-chevron-right text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const database = {
+            "1강": [
+                { word: "considerate", meaning: "사려 깊은", root: "con(함께) + sider(별) + ate → 별을 보며 운명을 점치듯 깊고 신중하게 생각하는", cognates: "consider(고려하다)", group: "사고·감정" },
+                { word: "exclude", meaning: "제외하다, 배제하다", root: "ex(밖으로) + clude(닫다) → 테두리 밖으로 내쫓고 문을 닫아버리다", cognates: "include(포함하다), close(닫다)", group: "배제·포함" },
+                { word: "emotional", meaning: "감정의, 정서의", root: "e(밖으로) + motion(움직임) + al → 마음이 밖으로 움직이는", cognates: "emotion(감정), motion(움직임)", group: "사고·감정" },
+                { word: "expression", meaning: "표현, 표정", root: "ex(밖으로) + press(누르다) + ion → 마음속 생각을 밖으로 꾹 눌러 짜내다", cognates: "express(표현하다), press(누르다)", group: "사고·감정" },
+                { word: "refusal", meaning: "거절, 거부", root: "re(뒤로) + fus(붓다) + al → 받아들이기를 거부하고 뒤로 쏟아버림", cognates: "refuse(거절하다), confuse(혼란시키다)", group: "배제·포함" },
+                { word: "succeed", meaning: "성공하다, 계승하다", root: "sub(아래로) + ceed(가다) → 뒤를 이어 아래로 가다(계승) / 목표에 도달하다(성공)", cognates: "success(성공), proceed(진행하다)", group: "성취·결과" },
+                { word: "pursue", meaning: "추구하다", root: "pro(앞으로) + sue(따르다) → 원하는 목표를 잡기 위해 계속 뒤쫓아가다", cognates: "pursuit(추구), sequence(연속)", group: "행동·노력" },
+                { word: "practice", meaning: "실행, 관습, 연습", root: "pract(행하다) + ice → 실제로 몸을 움직여 계속 행하는 것", cognates: "practical(실용적인)", group: "행동·노력" },
+                { word: "provision", meaning: "공급, 준비", root: "pro(앞을) + vis(보다) + ion → 앞을 미리 내다보고 필요한 것을 준비하는 행위", cognates: "provide(제공하다), vision(시력)", group: "공급·생산" },
+                { word: "productive", meaning: "생산적인", root: "pro(앞으로) + duc(이끌다) + tive → 긍정적인 결과를 계속 이끌어내는", cognates: "produce(생산하다), product(제품)", group: "공급·생산" },
+                { word: "collide with", meaning: "~와 충돌하다", root: "col(함께) + lide(부딪히다) + with → 두 개가 쾅 하고 부딪히다", cognates: "collision(충돌)", group: "사건·상황" },
+                { word: "inclusion", meaning: "포함", root: "in(안에) + clus(닫다) + ion → 울타리 안에 넣고 문을 닫음", cognates: "include(포함하다)", group: "배제·포함" },
+                { word: "rare", meaning: "드문, 희귀한", root: "rarus(듬성듬성한) → 간격이 넓고 듬성듬성해서 잘 안 보이는", cognates: "rarefy(희박하게 하다)", group: "상태·특성" },
+                { word: "location", meaning: "장소, 위치", root: "loc(장소) + ation → 어떤 것이 자리 잡고 있는 곳", cognates: "local(지역의), locate(위치하다)", group: "장소·위치" },
+                { word: "woe", meaning: "비애, 비통", root: "wa(슬픔 감탄사) → 아! 하고 탄식하는 깊은 슬픔", cognates: "-", group: "사고·감정" },
+                { word: "situate", meaning: "~의 위치를 정하다, 두다", root: "situ(장소) + ate(동사) → 특정한 장소에 놓다", cognates: "situation(상황, 위치)", group: "장소·위치" },
+                { word: "consideration", meaning: "고려", root: "consider(고려하다) + ation → 깊이 숙고하는 과정", cognates: "consider(고려하다)", group: "사고·감정" },
+                { word: "certainty", meaning: "확실성", root: "certain(확실한) + ty → 의심 없이 확실하게 정해진 상태", cognates: "certain(확실한)", group: "상태·특성" },
+                { word: "rely on", meaning: "~에 의존하다, 신뢰하다", root: "re(뒤로) + ly(묶다) + on → 누군가에게 단단히 묶고 등 뒤로 기대다", cognates: "reliable(믿을 수 있는)", group: "행동·노력" },
+                { word: "product", meaning: "제품, 생산품, 결과", root: "pro(앞으로) + duct(이끌다) → 앞으로 이끌어져 나온 결과물", cognates: "produce(생산하다)", group: "공급·생산" },
+                { word: "momentary", meaning: "순간적인", root: "moment(순간) + ary → 짧은 움직임처럼 찰나의", cognates: "moment(순간)", group: "시간·과정" },
+                { word: "context", meaning: "문맥, 상황", root: "con(함께) + text(짜다) → 실을 엮듯 단어들이 모여 만드는 의미망", cognates: "text(글), textile(직물)", group: "사건·상황" },
+                { word: "disbelief", meaning: "불신, 불신앙", root: "dis(부정) + belief(믿음) → 믿음이 깨진 상태", cognates: "belief(믿음)", group: "사고·감정" },
+                { word: "recovery", meaning: "회복", root: "recover(회복하다) + y → 잃었던 건강을 다시 찾은 상태", cognates: "recover(회복하다)", group: "성취·결과" },
+                { word: "similarly", meaning: "유사하게", root: "similar(비슷한) + ly → 같은 핏줄처럼 닮게", cognates: "similar(비슷한)", group: "비교·관계" },
+                { word: "enhance", meaning: "향상하다, 높이다", root: "en(만들다) + hance(높은) → 가치를 위로 끌어올리다", cognates: "high(높은)", group: "성취·결과" },
+                { word: "similarity", meaning: "유사점", root: "similar(비슷한) + ity → 닮은 성질", cognates: "similar(비슷한)", group: "비교·관계" },
+                { word: "indifference", meaning: "무관심", root: "in(부정) + difference(차이) → 다를 바 없어 신경 안 씀", cognates: "indifferent(무관심한)", group: "사고·감정" },
+                { word: "feeling", meaning: "감정, 느낌", root: "feel(느끼다) + ing → 마음의 작용", cognates: "feel(느끼다)", group: "사고·감정" },
+                { word: "emergence", meaning: "출현, 발생", root: "emerge(나타나다) + ence → 밖으로 떠오르는 현상", cognates: "emerge(나타나다)", group: "사건·상황" },
+                { word: "slightly", meaning: "약간", root: "slight(약간의) + ly", cognates: "slight(약간의)", group: "상태·특성" },
+                { word: "count on", meaning: "~에 의지하다, 확신하다", root: "count(세다) + on → 어떤 것이 확실히 있을 거라 세어(계산해) 믿다", cognates: "count(세다)", group: "행동·노력" },
+                { word: "improvement", meaning: "개선, 향상", root: "improve(개선하다) + ment → 더 좋게 만들어진 결과", cognates: "improve(개선하다)", group: "성취·결과" },
+                { word: "sentiment", meaning: "감정, 정서", root: "sent(느끼다) + ment → 마음으로 느끼는 것", cognates: "sense(감각), consent(동의하다)", group: "사고·감정" },
+                { word: "uncertain", meaning: "불확실한", root: "un(부정) + certain(확실한) → 정해지지 않아 의심스러운", cognates: "certain(확실한)", group: "상태·특성" },
+                { word: "advance", meaning: "전진, 발전, 나아가게 하다", root: "ad(~로) + vance(앞에) → 앞으로 나아가다", cognates: "advanced(진보한)", group: "성취·결과" },
+                { word: "momentous", meaning: "중대한", root: "moment(순간) + ous → 한 순간이 역사를 바꿀 만큼 큰", cognates: "moment(순간)", group: "사건·상황" },
+                { word: "object", meaning: "목적, 목표, 물건, 반대하다", root: "ob(~에 맞서) + ject(던지다) → 앞에 던져진 목표물", cognates: "reject(거절하다), project(계획)", group: "행동·노력" },
+                { word: "acceptance", meaning: "받아들임, 수락", root: "accept(받아들이다) + ance → 기꺼이 잡아서 받아들이는 행위", cognates: "accept(수락하다)", group: "행동·노력" },
+                { word: "productivity", meaning: "생산성", root: "productive(생산적인) + ity → 결과를 이끌어내는 능력", cognates: "produce(생산하다)", group: "공급·생산" },
+                { word: "perform", meaning: "실행하다, 공연하다", root: "per(완전히) + form(형태) → 어떤 일을 완전한 형태로 마치다", cognates: "performance(수행, 공연)", group: "행동·노력" },
+                { word: "trivial", meaning: "하찮은, 사소한", root: "tri(셋) + via(길) → 세 길이 만나는 곳에 굴러다니는 흔한 것", cognates: "via(~을 거쳐)", group: "상태·특성" },
+                { word: "meet ~ by chance", meaning: "~와 우연히 만나다", root: "meet(만나다) + by chance(우연히)", cognates: "chance(기회)", group: "사건·상황" },
+                { word: "faith", meaning: "믿음, 신뢰", root: "fides(믿음) → 마음 깊이 신뢰하는 것", cognates: "faithful(충실한)", group: "사고·감정" },
+                { word: "production", meaning: "생산(량)", root: "produce(생산하다) + tion → 이끌어내어 만들어진 결과", cognates: "produce(생산하다)", group: "공급·생산" },
+                { word: "joy", meaning: "기쁨", root: "gaudium(기쁨)에서 유래", cognates: "enjoy(즐기다)", group: "사고·감정" },
+                { word: "inclusive", meaning: "(가격이) 일체를 포함한", root: "include(포함하다) + sive → 모두 안에 가두어 넣은", cognates: "include(포함하다)", group: "배제·포함" },
+                { word: "complete", meaning: "완료하다, 완전한", root: "com(완전히) + plete(채우다) → 빈 곳 없이 꽉 채우다", cognates: "plenty(풍부함)", group: "성취·결과" },
+                { word: "emotionally", meaning: "감정적으로", root: "emotional(감정적인) + ly", cognates: "emotion(감정)", group: "사고·감정" },
+                { word: "amount", meaning: "양, 총액", root: "ad(~에) + mount(산) → 산더미처럼 쌓인 양", cognates: "mountain(산)", group: "공급·생산" },
+                { word: "purpose", meaning: "목적, 의도", root: "pro(앞에) + pose(놓다) → 내가 가고 싶은 길 맨 앞에 놓아둔 표지판", cognates: "propose(제안하다)", group: "행동·노력" },
+                { word: "search", meaning: "찾다", root: "circare(원 주변을 돌다) → 물건을 찾으려 빙빙 돌며 뒤지다", cognates: "circle(원)", group: "행동·노력" },
+                { word: "rejection", meaning: "거절, 거부", root: "reject(거절하다) + ion → 뒤로 휙 던져버리는 행위", cognates: "reject(거부하다)", group: "배제·포함" }
+            ],
+            "2강": [
+                { word: "fast", meaning: "빠른", root: "고대 영어 fæst (단단히 고정된) → 멈추지 않고 단단하게 계속 앞으로 나아가는", cognates: "fasten(매다)", group: "시간·속도" },
+                { word: "exposure", meaning: "노출, 폭로", root: "expose(노출시키다) + ure → 밖으로 꺼내 놓아진 상태", cognates: "expose(노출시키다), position(위치)", group: "상태·특성" },
+                { word: "legal", meaning: "법률의, 합법인", root: "leg(법) + al → 법의 테두리 안에 맞는", cognates: "law(법), loyal(충실한)", group: "규칙·제도" },
+                { word: "establishment", meaning: "설립, 확립", root: "establish(설립하다) + ment → 튼튼하게 기초를 다져 세운 단체", cognates: "stable(안정적인)", group: "규칙·제도" },
+                { word: "cause", meaning: "야기하다, 원인", root: "causa(이유) → 어떤 일이 일어나게 된 근본 이유", cognates: "because(~때문에)", group: "원인·결과" },
+                { word: "insignificant", meaning: "무의미한, 하찮은", root: "in(부정) + sign(표시) + ificant → 눈에 띄는 표시가 없어 덜 중요한", cognates: "significant(중요한)", group: "평가·판단" },
+                { word: "amateur", meaning: "아마추어, 애호가", root: "amat(사랑하다) + eur → 직업이 아니라 순수하게 그 일을 사랑해서 하는 사람", cognates: "amorous(호색적인)", group: "사람·직업" },
+                { word: "credible", meaning: "신뢰할 수 있는", root: "cred(믿다) + ible → 말이 진짜라고 믿어줄 만한", cognates: "credit(신용), incredible(믿을 수 없는)", group: "평가·판단" },
+                { word: "accomplishment", meaning: "성취, 업적", root: "accomplish(성취하다) + ment → 완전히 꽉 채워 이뤄낸 결과", cognates: "accomplish(이루다)", group: "성취·결과" },
+                { word: "treat", meaning: "다루다, 처리하다, 대접하다", root: "tract(끌다) → 사람이나 문제를 이끌어 해결하다", cognates: "tractor(트랙터)", group: "행동·과정" },
+                { word: "misleading", meaning: "오도하는, 오해의 소지가 있는", root: "mis(잘못) + lead(이끌다) + ing → 틀린 곳으로 끌고 가는", cognates: "lead(이끌다)", group: "행동·과정" },
+                { word: "unbelievable", meaning: "믿을 수 없는", root: "un(부정) + believe(믿다) + able → 거짓 같아서 받아들이기 힘든", cognates: "believe(믿다)", group: "평가·판단" },
+                { word: "completely", meaning: "완전히, 전적으로", root: "complete(완전한) + ly → 하나도 빠짐없이 꽉 채워져", cognates: "complete(완전한)", group: "상태·특성" },
+                { word: "total", meaning: "총 ~이 되다, 총, 전체의", root: "totus(전체의) + al → 흩어진 것을 하나로 묶어낸 전부", cognates: "-", group: "수량·비율" },
+                { word: "worn-out", meaning: "지친, 진부한", root: "wear(닳다)의 과거분사 + out → 너무 오래 써서 낡고 너덜너덜해진", cognates: "wear(입다)", group: "상태·특성" },
+                { word: "expertise", meaning: "전문 지식", root: "expert(전문가) + ise → 많은 시도 끝에 밖으로 끌어낸 기술", cognates: "experience(경험)", group: "지식·학문" },
+                { word: "devotion", meaning: "헌신, 전념", root: "devote(바치다) + ion → 완전히 바치겠다고 맹세하는 마음", cognates: "devote(바치다), vote(투표/맹세)", group: "사고·감정" },
+                { word: "foundation", meaning: "설립, 토대", root: "found(바닥) + ation → 건물을 지을 때 바닥에 단단히 다져놓은 기초", cognates: "fund(기금), profound(심오한)", group: "규칙·제도" },
+                { word: "essential", meaning: "필수적인", root: "ess(존재하다) + ential → 그것이 없으면 존재 성립이 안 될 만큼 중요한", cognates: "essence(본질)", group: "평가·판단" },
+                { word: "connection", meaning: "연결, 결합, 결속", root: "connect(연결하다) + ion → 끈으로 함께 단단히 묶은 상태", cognates: "connect(연결하다), net(그물)", group: "관계·연결" },
+                { word: "dedication", meaning: "헌신, 전념", root: "dedicate(바치다) + ion → 몸과 마음을 바치겠다고 널리 선언하는 태도", cognates: "dedicate(바치다), dictate(지시하다)", group: "사고·감정" },
+                { word: "achievement", meaning: "성취, 업적", root: "achieve(성취하다) + ment → 목표의 끝(머리)에 도달한 결과물", cognates: "achieve(이루다)", group: "성취·결과" },
+                { word: "specialist", meaning: "전문가", root: "special(특별한) + ist → 특정 분야를 깊게 파고든 사람", cognates: "special(특별한)", group: "사람·직업" },
+                { word: "trustworthy", meaning: "신뢰할 수 있는", root: "trust(믿음) + worthy(가치 있는) → 믿을 만한 가치가 있는", cognates: "trust(믿음)", group: "평가·판단" },
+                { word: "pursue", meaning: "추적하다, 추구하다", root: "pro(앞으로) + sue(따르다) → 목표를 잡기 위해 계속 뒤쫓아가다", cognates: "sequence(순서)", group: "행동·과정" },
+                { word: "criminal", meaning: "범죄의, 범죄자", root: "crime(범죄) + inal → 법정에서 판결 받아야 할 죄를 지은", cognates: "crime(범죄)", group: "사람·직업" },
+                { word: "perception", meaning: "지각, 인식", root: "perceive(인지하다) + tion → 완전히 쥐어 파악하는 작용", cognates: "perceive(감지하다)", group: "지식·학문" },
+                { word: "hide", meaning: "숨기다, 보이지 않게 하다", root: "고대 영어 hydan → 덮어서 보이지 않게 하다 (동물 가죽 hide와 동원어)", cognates: "hide(가죽)", group: "행동·과정" },
+                { word: "significant", meaning: "중대한", root: "sign(표시) + ificant → 겉으로 확실한 표시가 날 만큼 중요한", cognates: "sign(신호)", group: "평가·판단" },
+                { word: "separation", meaning: "분리, 구분", root: "separate(분리하다) + ion → 따로따로 떼어 놓은 상태", cognates: "separate(분리하다)", group: "관계·연결" },
+                { word: "combination", meaning: "결합, 조합", root: "combine(결합하다) + ation → 둘씩 묶어 하나로 뭉친 것", cognates: "combine(결합하다), binary(이진법의)", group: "관계·연결" },
+                { word: "recognition", meaning: "인식, 인정", root: "recognize(인식하다) + tion → 예전 정보를 다시 알고 아하! 하는 것", cognates: "recognize(인지하다)", group: "지식·학문" },
+                { word: "planned", meaning: "계획된, 예정대로의", root: "plan(계획) + ned", cognates: "plan(계획)", group: "시간·속도" },
+                { word: "disclose", meaning: "드러내다, 폭로하다", root: "dis(반대) + close(닫다) → 닫아둔 것을 열어서 보여주다", cognates: "close(닫다)", group: "행동·과정" },
+                { word: "speedy", meaning: "빠른, 신속한", root: "speed(속도) + y", cognates: "speed(속도)", group: "시간·속도" },
+                { word: "randomly", meaning: "무작위로, 임의로", root: "random(무작위의) + ly → 일정한 규칙 없이 막무가내로", cognates: "random(무작위의)", group: "행동·과정" },
+                { word: "separately", meaning: "별도로, 따로, 각자", root: "separate(분리하다) + ly", cognates: "separate(분리하다)", group: "관계·연결" },
+                { word: "incomplete", meaning: "불완전한", root: "in(부정) + complete(완전한) → 꽉 채워지지 않은", cognates: "complete(완전한)", group: "상태·특성" },
+                { word: "rapidly", meaning: "빨리, 급속히", root: "rapid(빠른) + ly → 독수리가 낚아채듯 순식간에", cognates: "rapid(빠른)", group: "시간·속도" },
+                { word: "cease", meaning: "중단하다, 그치다", root: "cessare(물러나다) → 하던 일을 멈추고 물러나다", cognates: "process(과정 - 계속 나아감)", group: "시간·속도" },
+                { word: "historic", meaning: "역사상 중요한", root: "history(역사) + ic → 역사책에 기록될 만큼 의미 있는", cognates: "history(역사)", group: "평가·판단" },
+                { word: "unity", meaning: "통합, 통일(성), 일치", root: "uni(하나) + ty → 여러 개를 하나로 합친 상태", cognates: "unite(결합하다), unique(독특한)", group: "관계·연결" },
+                { word: "unreliable", meaning: "믿을 수 없는", root: "un(부정) + rely(의지하다) + able → 튼튼하지 않아 기댈 수 없는", cognates: "rely(의지하다)", group: "평가·판단" },
+                { word: "era", 대의미: "시대, 시기", root: "aera(계산 기점) → 중요한 사건을 기준으로 잡은 기간", cognates: "-", group: "시간·속도" },
+                { word: "organize", meaning: "조직하다, 구성하다", root: "organ(장기, 기계) + ize → 각 부품이 역할에 맞게 체계적으로 일하게 하다", cognates: "organ(장기)", group: "규칙·제도" },
+                { word: "completion", meaning: "완료", root: "complete(완료하다) + ion", cognates: "complete(완전한)", group: "성취·결과" }
+            ],
+            "3강": [
+                { word: "similar", meaning: "비슷한, 유사한", root: "similis(비슷한) → 겉모습이나 성질이 닮은", cognates: "same(같은)", group: "비교·유사" },
+                { word: "investigation", meaning: "조사, 연구", root: "investigate(조사하다) + ion → 발자국(vestigium)을 따라 캐내는 행위", cognates: "investigate(조사하다)", group: "학문·연구" },
+                { word: "take part in", meaning: "~에 참여하다", root: "part(부분)를 취하다 → 모임에서 내 몫을 맡다", cognates: "participate(참여하다)", group: "참여·소통" },
+                { word: "solution", meaning: "해결, 용해", root: "solv(풀다) + ion → 얽힌 문제를 완전히 풀어서 깔끔해진 상태", cognates: "solve(풀다), dissolve(녹이다)", group: "문제해결" },
+                { word: "unofficial", meaning: "비공식적인", root: "un(부정) + official(공식적인) → 공적인 허가나 도장이 없는", cognates: "official(공식적인)", group: "분류·특성" },
+                { word: "feature", meaning: "특징, 특색", root: "fac(만들다) + ure → 만들어진 모양에서 특별히 돋보이는 점", cognates: "factory(공장)", group: "분류·특성" },
+                { word: "distract", meaning: "주의를 산만하게 하다", root: "dis(멀리) + tract(끌다) → 집중해야 할 곳에서 마음을 확 잡아끌어버림", cognates: "tractor(트랙터), attract(매혹하다)", group: "감정·상태" },
+                { word: "neglect", meaning: "무시하다, 게을리하다", root: "neg(아닌) + lect(모으다) → 마땅히 챙겨야 할 것을 안 하고 둠", cognates: "collect(모으다)", group: "참여·소통" },
+                { word: "distant", meaning: "먼, 떨어진", root: "dis(멀리) + stant(서 있는) → 멀리 떨어져 서 있는", cognates: "distance(거리), stand(서다)", group: "분류·특성" },
+                { word: "profitable", meaning: "이익이 되는", root: "profit(이익) + able → 성과를 내어 돈이나 도움이 될 수 있는", cognates: "profit(이익)", group: "문제해결" },
+                { word: "include", meaning: "포함하다", root: "in(안에) + clud(닫다) → 테두리 안에 넣고 닫다", cognates: "exclude(제외하다)", group: "비교·유사" },
+                { word: "direction", meaning: "방향, 감독, 지시", root: "direct(직접적인) + ion → 똑바로(rect) 길을 가리키는 것", cognates: "direct(지시하다)", group: "분류·특성" },
+                { word: "encouragement", meaning: "격려, 장려", root: "encourage(격려하다) + ment → 마음에 용기(cour)를 불어넣는 일", cognates: "encourage(격려하다), courage(용기)", group: "참여·소통" },
+                { word: "alteration", meaning: "고침, 변화, 변경 (행위)", root: "alter(다른) + ation → 원래 있던 것을 '다른' 모습으로 바꾸기", cognates: "alter(바꾸다), alternative(대안)", group: "분류·특성" },
+                { word: "detailed", meaning: "상세한, 정밀한", root: "detail(세부사항) + ed → 조각조각 잘라서 다 살펴본", cognates: "detail(상세)", group: "분류·특성" },
+                { word: "correct", meaning: "정정하다, 고치다", root: "cor(완전히) + rect(똑바른) → 틀린 것을 바르게 고침", cognates: "direct(직접적인)", group: "문제해결" },
+                { word: "vary", meaning: "다르다, 바꾸다", root: "varius(다양한) → 한 모습이 아니라 이리저리 바꾸다", cognates: "various(다양한)", group: "분류·특성" },
+                { word: "substance", meaning: "물질, 물체", root: "sub(아래에) + stant(서 있는) → 겉모습 아래에 진짜로 있는 본질", cognates: "stand(서다)", group: "분류·특성" },
+                { word: "exclude", meaning: "제외하다", root: "ex(밖으로) + clud(닫다) → 테두리 밖으로 빼고 닫다", cognates: "include(포함하다)", group: "비교·유사" },
+                { word: "resolve", meaning: "결심하다, 해결하다", root: "re(다시) + solv(풀다) → 복잡하게 얽힌 마음이나 문제를 싹 헤쳐 풀다", cognates: "solve(풀다)", group: "문제해결" },
+                { word: "change", meaning: "바꾸다, 변경하다", root: "cambire(물물교환하다) → 이 물건을 저 물건으로 바꿈", cognates: "exchange(교환하다)", group: "분류·특성" },
+                { word: "pursuit", meaning: "추구, 추적", root: "pursue(추구하다)의 명사형", cognates: "pursue(추구하다)", group: "참여·소통" },
+                { word: "medicine", meaning: "약, 의학", root: "med(치료하다) + icine", cognates: "medical(의학의)", group: "학문·연구" },
+                { word: "concentration", meaning: "집중", root: "con(함께) + center(중심) + ation → 흩어진 힘을 한가운데로 모으기", cognates: "center(중심)", group: "감정·상태" }
+            ],
+            "4강": [
+                { word: "prevention", meaning: "방지, 예방", root: "pre(미리) + vent(오다) + ion → 나쁜 일이 오기 전에 미리 막는 것", cognates: "prevent(막다), event(사건)", group: "억제·대응" },
+                { word: "passionate", meaning: "열정적인, 열렬한", root: "pass(고통, 겪다) + ion + ate → 마음이 아플 정도로 강하게 열망하는", cognates: "passion(열정)", group: "감정·태도" },
+                { word: "permission", meaning: "허락, 승인", root: "per(통과하여) + mit(보내다) + ion → 막힌 것을 통과시켜 주는 것", cognates: "permit(허락하다), mission(임무)", group: "규칙·영향" },
+                { word: "accent", meaning: "강조하다, 역설하다", root: "ad(~에) + cant(노래) → 특정 부분에 노래하듯 강세를 주다", cognates: "chant(성가)", group: "소통·설명" },
+                { word: "prohibit", meaning: "금지하다", root: "pro(앞에서) + hibit(갖다) → 남이 갖지 못하게 앞을 막아서다", cognates: "exhibit(전시하다)", group: "억제·대응" },
+                { word: "considerable", meaning: "상당한", root: "consider(고려하다) + able → 깊이 숙고해야 할 만큼 무시 못 할 크기", cognates: "consider(고려하다)", group: "정도·규모" },
+                { word: "affect", meaning: "영향을 주다", root: "ad(~에) + fect(만들다) → 누군가의 상태에 작용하여 변화를 만들다", cognates: "effect(효과), factory(공장)", group: "규칙·영향" },
+                { word: "enthusiasm", meaning: "열정, 열광", root: "en(안에) + theo(신) + ism → 신이 내 몸 안에 들어온 듯이 미친 듯 열광하는 상태", cognates: "theology(신학)", group: "감정·태도" },
+                { word: "develop", meaning: "발달하다, 개발하다", root: "de(반대) + velop(싸다) → 감싸인 것을 풀어헤쳐 가능성을 키우다", cognates: "envelope(봉투)", group: "과정·발전" },
+                { word: "entirely", meaning: "전적으로, 완전히", root: "in(부정) + tang(만지다) + ly → 아무도 손대지 않아 처음 그대로 온전한", cognates: "entire(전체의), intact(손상되지 않은)", group: "정도·규모" },
+                { word: "emit", meaning: "배출하다", root: "e(밖으로) + mit(보내다) → 안에서 밖으로 내보내다", cognates: "emission(배출), submit(제출하다)", group: "행동·작용" },
+                { word: "immediately", meaning: "바로, 즉시", root: "im(부정) + medi(중간) + ately → 중간에 거치는 단계 없이 곧바로", cognates: "immediate(즉각적인), medium(매체)", group: "시간·상황" },
+                { word: "irregular", meaning: "불규칙한", root: "ir(부정) + regul(규칙) + ar → 정해진 규칙이나 자를 따르지 않는", cognates: "regular(규칙적인)", group: "형태·상태" },
+                { word: "determination", meaning: "결심, 결정", root: "de(완전히) + termin(끝내다) + ation → 한계를 짓고 완전히 결론 내리는 마음", cognates: "determine(결정하다), terminal(종점)", group: "사고·판단" },
+                { word: "supportive", meaning: "지원하는, 도와주는", root: "sup(아래서) + port(나르다) + ive → 밑에서 든든하게 받쳐주는", cognates: "support(지지하다)", group: "관계·사회" },
+                { word: "necessary", meaning: "필요한", root: "ne(아닌) + cess(물러나다) + ary → 너무 중요해서 뒤로 물러설 수 없는", cognates: "necessity(필요성), proceed(진행하다)", group: "평가·가치" },
+                { word: "highlight", meaning: "강조하다", root: "high(높은) + light(빛) → 가장 밝은 빛을 쏘아 눈에 띄게 하다", cognates: "light(빛)", group: "소통·설명" },
+                { word: "participate", meaning: "참가하다", root: "part(부분) + cip(잡다) + ate → 모임에서 내 몫의 부분을 잡다", cognates: "part(부분), capture(포획하다)", group: "행동·작용" },
+                { word: "environmental", meaning: "환경의", root: "environ(둘러싸다) + ment + al → 우리 삶을 둘러싼 것들과 관련된", cognates: "environment(환경)", group: "장소·배경" },
+                { word: "functional", meaning: "기능의, 직무의", root: "funct(수행하다) + ion + al → 기계가 제 역할을 제대로 수행하는 것과 관련된", cognates: "function(기능)", group: "형태·상태" },
+                { word: "insignificant", meaning: "대수롭지 않은, 사소한", root: "in(부정) + sign(표시) + ificant → 눈에 띄는 표시가 없어 덜 중요한", cognates: "significant(중대한)", group: "정도·규모" },
+                { word: "anxiety", meaning: "염려, 걱정거리", root: "angere(목을 조르다) → 목이 조이듯 답답하고 걱정되는 마음", cognates: "anxious(불안해하는)", group: "감정·태도" },
+                { word: "regularly", meaning: "규칙적으로", root: "regul(규칙) + arly → 정해진 자(규칙)에 맞게", cognates: "regular(규칙적인)", group: "형태·상태" },
+                { word: "activity", meaning: "활동, 활기", root: "act(행동하다) + ivity", cognates: "active(활동적인)", group: "행동·작용" },
+                { word: "because of", meaning: "~때문에", root: "cause(이유)에서 파생", cognates: "cause(원인)", group: "원인·결과" },
+                { word: "progressive", meaning: "진보적인, 점진적인", root: "pro(앞으로) + gress(걸어가다) + ive → 멈추지 않고 앞으로 나아가는 성향의", cognates: "progress(진보), grade(등급)", group: "과정·발전" },
+                { word: "modern", meaning: "현대의", root: "modo(지금) → 지금 이 시대의", cognates: "mode(방식)", group: "시간·상황" },
+                { word: "instant", meaning: "즉각적인", root: "in(가까이) + stant(서 있는) → 코앞에 닥쳐서 바로 해야 하는", cognates: "stand(서다)", group: "시간·상황" },
+                { word: "prediction", meaning: "예측, 예언", root: "pre(미리) + dict(말하다) + ion → 미래를 입으로 미리 말하는 행위", cognates: "predict(예측하다), dictate(구술하다)", group: "사고·판단" },
+                { word: "conserve", meaning: "보존하다, 보호하다", root: "con(함께) + serv(지키다) → 여러 사람이 함께 아끼고 안전하게 지키다", cognates: "preserve(보존하다)", group: "억제·대응" },
+                { word: "passive", meaning: "수동적인", root: "pass(고통, 겪다) + ive → 남이 하는 대로 그냥 겪고 당하는 성향의", cognates: "passion(열정)", group: "감정·태도" },
+                { word: "respectful", meaning: "존경하는, 예의 바른", root: "re(다시) + spect(보다) + ful → 훌륭해서 다시 돌아볼 만큼 존경심이 가득한", cognates: "respect(존경하다)", group: "감정·태도" },
+                { word: "tend", meaning: "~하는 경향이 있다", root: "tend(뻗다) → 특정한 방향으로 마음이나 행동이 쭉 뻗어 나가다", cognates: "extend(연장하다)", group: "사고·판단" },
+                { word: "happen", meaning: "발생하다", root: "hap(운, 기회) + pen → 우연한 기회에 일이 일어나다", cognates: "happy(행복한)", group: "사건·상황" },
+                { word: "emphasis", meaning: "강조", root: "em(안에) + phan(보여주다) + sis → 눈에 띄게 환히 보여주어 강조함", cognates: "emphasize(강조하다)", group: "소통·설명" },
+                { word: "trend", meaning: "경향, 추세, 유행", root: "trendan(돌다, 굴러가다) → 세상이 굴러가는 방향", cognates: "-", group: "시간·상황" },
+                { word: "provide B for[to] A", meaning: "A에게 B를 제공하다", root: "pro(앞을) + vid(보다) → 앞을 내다보고 준비해서 주다", cognates: "provide(공급하다)", group: "관계·사회" },
+                { word: "partial", meaning: "부분적인, 불공평한", root: "part(부분) + ial → 전체가 아니라 일부분만 보는 (그래서 편파적인)", cognates: "part(부분)", group: "정도·규모" },
+                { word: "forecaster", meaning: "예측하는 사람", root: "fore(미리) + cast(던지다) + er → 날씨나 결과를 미리 던져(예상해) 보는 사람", cognates: "forecast(예측하다), broadcast(방송하다)", group: "사람·직업" },
+                { word: "owing to", meaning: "~때문에", root: "owe(빚지다) → ~에게 빚진 결과로", cognates: "owe(빚지다)", group: "원인·결과" },
+                { word: "maintenance", meaning: "유지, 관리", root: "main(손) + ten(잡다) + ance → 손으로 꽉 쥐고 놓치지 않고 유지하는 것", cognates: "maintain(유지하다), manual(수동의)", group: "행동·작용" },
+                { word: "conservation", meaning: "보존, 보호", root: "conserve(보존하다) + ation → 아끼고 지키는 행위", cognates: "conserve(보존하다)", group: "억제·대응" }
+            ],
+            "5강": [
+                { word: "common", meaning: "일반적인, 평범한", root: "com(함께) + mun(의무, 교환) → 사람들이 함께 나누어 써서 어디에나 흔한", cognates: "community(공동체), immune(면역의)", group: "보편·특수" },
+                { word: "compensation", meaning: "보상, 배상", root: "com(함께) + pend(저울에 달다) + ation → 입힌 손해만큼 저울 무게를 똑같이 맞춰 주는 일", cognates: "depend(의존하다)", group: "소비·보상" },
+                { word: "representative", meaning: "대표", root: "re(다시) + present(제시하다) + ative → 여러 사람 의견을 다시 대중 앞에 내놓는 사람", cognates: "represent(대표하다)", group: "역할·관계" },
+                { word: "therapy", meaning: "치료(법)", root: "therapeuein(의학적으로 시중들다) → 환자를 돌보고 낫게 하는 행위", cognates: "therapist(치료사)", group: "행동·상태" },
+                { word: "confused", meaning: "혼란스러워하는", root: "con(함께) + fus(붓다) + ed → 여러 생각이 한데 부어져 뒤죽박죽된", cognates: "confuse(혼란시키다), refuse(거절하다)", group: "감정·심리" },
+                { word: "disappointment", meaning: "실망", root: "dis(반대) + appoint(임명하다) + ment → 기대했던 자리에 오르지 못해 약속이 어긋남", cognates: "appoint(임명하다)", group: "감정·심리" },
+                { word: "incident", meaning: "(작은) 사건, 사고", root: "in(안으로) + cid(떨어지다) + ent → 평범한 일상에 불쑥 떨어진 가벼운 일", cognates: "accident(사고), decay(부패하다)", group: "사건·결과" },
+                { word: "comparison", meaning: "비교, 비유", root: "compare(비교하다) + ison → 둘을 나란히 놓고 동등한지 재보는 일", cognates: "compare(비교하다)", group: "인식·비교" },
+                { word: "alarming", meaning: "걱정스러운", root: "alarm(경보) + ing → 무기 들라고 외치는 소리처럼 심장을 덜컹거리게 하는", cognates: "alarm(경보)", group: "감정·심리" },
+                { word: "disappointed", meaning: "실망한", root: "disappoint(실망시키다) + ed", cognates: "disappointment(실망)", group: "감정·심리" },
+                { word: "existence", meaning: "존재, 실재", root: "ex(밖으로) + sist(서다) + ence → 숨지 않고 세상 밖으로 당당히 서 있는 상태", cognates: "exist(존재하다), stand(서다)", group: "행동·상태" },
+                { word: "arrangement", meaning: "정리, 합의", root: "ar(에) + range(줄) + ment → 어질러진 것을 줄(rank)에 맞춰 깔끔하게 놓기", cognates: "arrange(정리하다), rank(계급)", group: "조직·분류" },
+                { word: "employ", meaning: "고용하다", root: "in(안에) + plic(접다) → 사람을 내 일(봉투) 안에 접어 넣어 쓰다", cognates: "imply(암시하다), multiply(곱하다)", group: "역할·관계" },
+                { word: "gathering", meaning: "모임, 수집", root: "gather(모으다) + ing", cognates: "gather(모으다)", group: "조직·분류" },
+                { word: "undertake", meaning: "떠맡다", root: "under(아래에) + take(취하다) → 힘든 짐 아래로 들어가 어깨에 메다", cognates: "take(잡다)", group: "행동·상태" },
+                { word: "attractive", meaning: "매력적인", root: "at(에) + tract(끌다) + ive → 자석처럼 사람 마음을 끌어당기는 성질", cognates: "attract(끌어당기다), tractor(트랙터)", group: "감정·심리" },
+                { word: "communication", meaning: "의사소통", root: "com(함께) + mun(나누다) + ication → 생각이나 정보를 공통으로 나누는 일", cognates: "common(공통의)", group: "인식·비교" },
+                { word: "comparable", meaning: "비교할 만한", root: "com(함께) + par(같은) + able → 나란히 놓았을 때 맞먹을 정도로 비슷한", cognates: "compare(비교하다), pair(쌍)", group: "인식·비교" },
+                { word: "attraction", meaning: "끌림, 매력", root: "attract(끌어당기다) + ion", cognates: "attract(매혹하다)", group: "감정·심리" },
+                { word: "apology", meaning: "사과", root: "apo(멀리) + log(말) + y → 변명(말)을 늘어놓다가 나중엔 용서를 비는 것으로 변함", cognates: "logic(논리)", group: "인식·비교" },
+                { word: "motive", meaning: "동기", root: "mot(움직이다) + ive → 가만히 있던 마음을 행동하도록 움직이게 만드는 원인", cognates: "motion(움직임)", group: "행동·상태" },
+                { word: "organization", meaning: "조직, 구성", root: "organ(장기) + ization → 각 장기가 제 역할을 하듯 체계적인 집단", cognates: "organ(장기)", group: "조직·분류" },
+                { word: "adjustment", meaning: "조정, 조절", root: "ad(에) + just(올바른) + ment → 삐뚤어진 것을 원래 올바른 위치에 맞게 고친 것", cognates: "adjust(조절하다), justice(정의)", group: "조직·분류" },
+                { word: "recommendation", meaning: "추천", root: "re(다시) + commend(맡기다) + ation → 이 사람 믿을 만하다고 강력히 말하는 행위", cognates: "recommend(추천하다), command(명령하다)", group: "인식·비교" },
+                { word: "punishment", meaning: "벌, 처벌", root: "punish(벌하다) + ment", cognates: "penal(처벌의)", group: "사건·결과" },
+                { word: "description", meaning: "묘사, 설명", root: "de(아래로) + script(쓰다) + ion → 종이 아래로 글씨를 써 내려가며 설명함", cognates: "describe(묘사하다)", group: "인식·비교" },
+                { word: "chaos", meaning: "혼돈, 혼란", root: "khaos(텅 빈 공간) → 천지가 창조되기 전 텅 비고 캄캄한 혼란 상태", cognates: "-", group: "사건·결과" },
+                { word: "conceal", meaning: "숨기다", root: "con(완전히) + ceal(숨기다) → 남이 못 보게 덮어서 철저히 감추다", cognates: "cell(세포, 작은 방)", group: "행동·상태" },
+                { word: "motivation", meaning: "동기 부여", root: "motivate(자극하다) + ion → 움직이게 만드는 힘", cognates: "motive(동기)", group: "행동·상태" },
+                { word: "reveal", meaning: "드러내다", root: "re(뒤로) + veal(베일) → 덮어둔 베일을 뒤로 벗겨 보여주다", cognates: "veil(베일)", group: "행동·상태" },
+                { word: "mention", meaning: "언급하다", root: "ment(마음) + ion → 마음(머리)속에 떠오른 생각을 입 밖으로 내뱉다", cognates: "mental(정신의)", group: "인식·비교" },
+                { word: "observance", meaning: "준수", root: "ob(쪽으로) + serv(지키다) + ance → 규칙이나 대상을 눈 떼지 않고 지켜봄", cognates: "observe(관찰하다, 준수하다)", group: "규칙·제도" },
+                { word: "aim", meaning: "목표, 겨냥", root: "aesmer(평가하다) → 화살을 쏘기 전에 거리를 계산하고 겨냥함", cognates: "estimate(평가하다)", group: "행동·상태" },
+                { word: "portray", meaning: "묘사하다, 그리다", root: "pro(앞으로) + trahere(끌다) → 사물의 특징을 앞으로 끌어내어 그림으로 나타냄", cognates: "portrait(초상화), tractor(트랙터)", group: "인식·비교" },
+                { word: "critical", meaning: "중대한, 비판적인", root: "crit(판단하다) + ical → 무엇이 옳고 그른지 날카롭게 판단하는", 초점: "비판", cognates: "critic(비평가), crisis(위기)", group: "평가·판단" },
+                { word: "assume", meaning: "가정하다, 추정하다", root: "as(~쪽으로) + sume(취하다) → 확실하지 않은 생각을 내 쪽으로 끌어다 취하다", cognates: "consume(소비하다)", group: "인식·비교" },
+                { word: "observation", meaning: "관찰, 주목", root: "observe(관찰하다) + ation", cognates: "observe(관찰하다)", group: "인식·비교" },
+                { word: "depict", meaning: "묘사하다", root: "de(아래로) + pict(그리다) → 붓으로 도화지 아래로 그림을 그리듯 표현하다", cognates: "picture(그림)", group: "인식·비교" },
+                { word: "generally", meaning: "일반적으로", root: "general(일반적인) + ly", cognates: "general(일반적인)", group: "보편·특수" },
+                { word: "satisfy", meaning: "만족시키다", root: "satis(충분한) + fy(만들다) → 모자람 없이 배부르게 만들다", cognates: "satisfaction(만족)", group: "소비·보상" },
+                { word: "accidental", meaning: "우연한", root: "accident(사고, 우연) + al", cognates: "accident(사고)", group: "사건·결과" },
+                { word: "discourage", meaning: "단념시키다", root: "dis(빼앗다) + courage(용기) → 마음속 용기를 빼앗아 포기하게 만들다", cognates: "courage(용기)", group: "감정·심리" },
+                { word: "generalize", meaning: "일반화하다", root: "general(일반적인) + ize(만들다) → 특정 개인이 아닌 전체에 다 맞게 만들다", cognates: "general(일반적인)", group: "보편·특수" },
+                { word: "confusion", meaning: "혼동, 혼란", root: "confuse(혼동하다) + ion", cognates: "confuse(혼란시키다)", group: "감정·심리" },
+                { word: "supply", meaning: "공급하다", root: "sup(아래에서) + ply(채우다) → 모자란 부분을 밑에서 위로 꽉 채워주다", cognates: "complete(완전한)", group: "소비·보상" },
+                { word: "management", meaning: "관리, 경영", root: "manage(관리하다) + ment → 원래 말을 '손(manus)'으로 훈련시키던 것에서 확장", cognates: "manual(수동의)", group: "조직·분류" },
+                { word: "exhibition", meaning: "전시(회)", root: "exhibit(전시하다) + ion", cognates: "exhibit(전시하다)", group: "행동·상태" }
+            ],
+            "6강": [
+                { word: "major", meaning: "주요한", root: "magnus(큰)의 비교급 → 남들보다 더 커서(major) 중요한", cognates: "majority(대다수), mayor(시장)", group: "비교·수준" },
+                { word: "properly", meaning: "제대로, 올바로", root: "proper(적절한) + ly → 내 것(proprius)처럼 딱 알맞게", cognates: "proper(적절한), property(재산)", group: "상태·특성" },
+                { word: "notion", meaning: "관념, 생각", root: "not(알다) + ion → 머릿속으로 알고 있는 형태", cognates: "notice(알아차리다)", group: "사고·논리" },
+                { word: "chemistry", meaning: "화학", root: "chemia(연금술) + ry → 연금술사들이 물질을 섞던 기술에서 유래", cognates: "chemical(화학의)", group: "자연·과학" },
+                { word: "preserve", meaning: "보존하다, 유지하다", root: "pre(미리) + serv(지키다) → 상하기 전에 미리 보호막을 치다", cognates: "reserve(예약하다), observe(관찰하다)", group: "변화·처리" },
+                { word: "value", meaning: "가치", root: "val(강하다) + ue → 물건이나 사람이 가진 강한 힘과 쓸모", cognates: "valid(타당한), valuable(가치 있는)", group: "평가·가치" },
+                { word: "deplete", meaning: "다 써 버리다, 고갈시키다", root: "de(반대) + plete(채우다) → 꽉 차 있던 걸 텅 빌 때까지 퍼내다", cognates: "complete(완전한), plenty(풍부함)", group: "변화·처리" },
+                { word: "poisoning", meaning: "중독", root: "poison(독) + ing", cognates: "poison(독)", group: "자연·과학" },
+                { word: "conclusion", meaning: "결론", root: "conclude(결론짓다) + ion → 토론을 완전히 닫고 마무리함", cognates: "conclude(결론 내리다), include(포함하다)", group: "사고·논리" },
+                { word: "remove", meaning: "제거하다", root: "re(뒤로) + move(움직이다) → 원래 자리에서 치워버리다", cognates: "move(움직이다)", group: "변화·처리" },
+                { word: "invaluable", meaning: "매우 귀중한", root: "in(측정불가) + value(가치) + able → 가치를 매길 수 없을 정도로 귀중한", cognates: "value(가치)", group: "평가·가치" },
+                { word: "standardize", meaning: "표준화하다", root: "standard(표준) + ize → 깃발(stand)처럼 굳건한 기준을 세워 똑같게 만듦", cognates: "standard(표준)", group: "규칙·체계" },
+                { word: "efficiently", meaning: "효율적으로", root: "efficient(효율적인) + ly", cognates: "effect(효과)", group: "상태·특성" },
+                { word: "discussion", meaning: "토론, 논의", root: "dis(따로) + cuss(흔들다) + ion → 의견을 흔들어 털어보며 생각을 나눔", cognates: "discuss(토론하다)", group: "사고·논리" },
+                { word: "replacement", meaning: "대체, 교체", root: "replace(교체하다) + ment", cognates: "place(장소)", group: "변화·처리" },
+                { word: "supplementary", meaning: "보충하는, 추가의", root: "sup(아래서) + ple(채우다) + ment + ary → 모자란 걸 밑에서 꽉 채워주는", cognates: "complete(완전한)", group: "변화·처리" },
+                { word: "ordinary", meaning: "평범한, 보통의", root: "ordin(순서, 질서) + ary → 튀지 않고 정해진 줄(질서) 안에 잘 있는", cognates: "order(순서)", group: "비교·수준" },
+                { word: "infancy", meaning: "유아기", root: "in(부정) + fan(말하다) + cy → 아직 옹알이만 하고 말 못하는 아기 시절", cognates: "infant(아기)", group: "시간·단계" },
+                { word: "inefficient", meaning: "비효율적인", root: "in(부정) + efficient(효율적인)", cognates: "efficient(효율적인)", group: "상태·특성" },
+                { word: "responsive", meaning: "즉각 반응하는", root: "respond(반응하다) + ive → 부르면 약속(spond)하듯 빨리 대답하는", cognates: "respond(대답하다)", group: "행동·반응" },
+                { word: "well-being", meaning: "복지, 안녕", root: "well(잘) + being(존재) → 몸과 마음이 건강하게 잘 존재하는 상태", cognates: "be(존재하다)", group: "상태·특성" },
+                { word: "try", meaning: "시도하다", root: "고대 프랑스어 trier(골라내다) → 좋은 걸 고르려 여러 번 애쓰는 것", cognates: "trial(시도, 재판)", group: "행동·반응" },
+                { word: "exception", meaning: "예외", root: "ex(밖으로) + cept(잡다) + ion → 무리에서 밖으로 쏙 집어내 뺀 것", cognates: "accept(받아들이다)", group: "규칙·체계" },
+                { word: "judge", meaning: "판사, 판단하다", root: "jud(법) + ge(말하다) → 법정에서 옳고 그름을 말해주는 사람", cognates: "justice(정의), dictate(지시하다)", group: "사고·논리" },
+                { word: "extraordinary", meaning: "비범한", root: "extra(밖의) + ordinary(평범한) → 평범한 줄(질서)을 벗어난 특별함", cognates: "ordinary(평범한)", group: "비교·수준" },
+                { word: "subsequent", meaning: "이 다음의", root: "sub(아래, 뒤) + sequ(따르다) + ent → 어떤 일의 바로 뒤를 따라오는", cognates: "sequence(순서), pursue(추구하다)", group: "시간·단계" },
+                { word: "scarce", meaning: "부족한, 드문", root: "ex(밖으로) + carpere(뽑다) → 너무 많이 뽑아 써서 얼마 안 남은", cognates: "harvest(수확하다)", group: "상태·특성" },
+                { word: "credible", meaning: "믿을 수 있는", root: "cred(믿다) + ible", cognates: "credit(신용)", group: "평가·가치" },
+                { word: "detective", meaning: "탐정", root: "de(벗기다) + tect(덮다) + ive → 범인이 덮어둔 진실을 벗겨내는 사람", cognates: "protect(보호하다)", group: "사람·역할" },
+                { word: "work out", meaning: "~을 이해하다, 풀다", root: "work(일하다) + out(밖으로) → 애써서 밖으로 결론을 도출해 내다", cognates: "work(일하다)", group: "문제해결" },
+                { word: "value", meaning: "가치", root: "val(강하다) + ue", cognates: "valid(타당한)", group: "평가·가치" },
+                { word: "rarely", meaning: "드물게", root: "rare(드문) + ly", cognates: "rare(드문)", group: "시간·단계" },
+                { word: "nominate", meaning: "지명하다", root: "nomin(이름) + ate(동사) → 여러 명 중 한 명의 이름을 불러 뽑다", cognates: "name(이름)", group: "사람·역할" },
+                { word: "employment", meaning: "고용", root: "employ(고용하다) + ment → 내 봉투(일) 안에 접어(plic) 넣는 일", cognates: "employ(고용하다)", group: "규칙·체계" },
+                { word: "rational", meaning: "합리적인", root: "rat(계산하다, 이성) + ional → 꼼꼼히 따져보고 계산하여 이치에 맞는", cognates: "rate(비율), reason(이유)", group: "사고·논리" },
+                { word: "enormously", meaning: "막대하게", root: "e(밖으로) + norm(기준) + ously → 정상 기준을 완전히 벗어날 정도로 크게", cognates: "normal(정상적인)", group: "비교·수준" },
+                { word: "unreasonable", meaning: "불합리한", root: "un(부정) + reason(이성) + able → 이성적으로 계산(rat)이 안 맞는", cognates: "reasonable(합리적인)", group: "사고·논리" },
+                { word: "designate", meaning: "지명하다", root: "de(아래로, 확실히) + sign(표시) + ate → 딱 찍어서 표시해 두다", cognates: "sign(서명)", group: "사람·역할" },
+                { word: "firmly", meaning: "단호하게", root: "firm(단단한) + ly", cognates: "firm(회사, 단단한)", group: "상태·특성" },
+                { word: "investment", meaning: "투자", root: "invest(투자하다) + ment → 내 돈(옷, vest)을 회사에 입히는 일", cognates: "invest(투자하다), vest(조끼)", group: "행동·반응" },
+                { word: "independent", meaning: "독립의", root: "in(아닌) + de(아래) + pend(매달리다) + ent → 밑에 대롱대롱 매달려 있지 않은", cognates: "depend(의존하다)", group: "상태·특성" },
+                { word: "occasionally", meaning: "때때로", root: "occasion(행사, 때) + ally → 평범한 날에 가끔 툭 떨어지는(cid) 일", cognates: "accident(사고), decay(부패)", group: "시간·단계" },
+                { word: "fatal", meaning: "치명적인", root: "fat(운명) + al → 죽음이라는 운명(fate)에 이를 만큼 무서운", cognates: "fate(운명)", group: "상태·특성" },
+                { word: "solid", meaning: "단단한, 고체의", root: "solidus(로마 금화) → 금화처럼 변하지 않고 꽉 찬", cognates: "soldier(군인)", group: "형태·성질" },
+                { word: "unbelievable", meaning: "믿을 수 없는", root: "un(부정) + believe(믿다) + able", cognates: "believe(믿다)", group: "평가·가치" },
+                { word: "appear", meaning: "나타나다, ~인 것 같다", root: "ad(~로) + pear(보이다) → 눈앞에 모습이 불쑥 나타나다", cognates: "transparent(투명한)", group: "행동·반응" }
+            ],
+            "7강": [
+                { word: "donation", meaning: "기부", root: "donate(기부하다) + ion → 대가 없이 순수한 선물(donum)로 내어줌", cognates: "pardon(용서하다 - 완전히 주다)", group: "지원·도움" },
+                { word: "applicant", meaning: "지원자", root: "apply(지원하다) + cant → 회사에 내 서류를 포개어(plic) 넣은 사람", cognates: "apply(지원하다), multiply(곱하다)", group: "사람·역할" },
+                { word: "get accustomed to", meaning: "~에 익숙해지다", root: "ad(~에) + custom(관습) + ed → 낯선 환경이 몸의 관습처럼 딱 붙게 됨", cognates: "custom(관습)", group: "상태·경험" },
+                { word: "previously", meaning: "전에, 사전에", root: "pre(미리) + via(길) + ously → 남들보다 미리 그 길을 지나간 상태로", cognates: "via(~을 거쳐), trivial(사소한)", group: "시간·순서" },
+                { word: "publication", meaning: "출판, 발표", root: "public(대중의) + ation → 혼자 보던 글을 공공에게 널리 보여주는 일", cognates: "public(대중의)", group: "소통·발표" },
+                { word: "employer", meaning: "고용주", root: "employ(고용하다) + er → 누군가를 자기 일(봉투) 안에 접어(plic) 부리는 사람", cognates: "employee(직원)", group: "사람·역할" },
+                { word: "emergence", meaning: "출현, 발생", root: "emerge(나타나다) + ence → 잠겨 있던 게 밖으로(e) 떠오르는(merg) 현상", cognates: "emergency(비상사태)", group: "상태·경험" },
+                { word: "elementary", meaning: "초보의", root: "element(요소) + ary → A,B,C(L,M,N) 가장 기초적인 조각부터 시작하는", cognates: "element(요소)", group: "수준·규모" },
+                { word: "appointment", meaning: "약속, 지명", root: "appoint(지명하다) + ment → 수많은 날 중 달력에 콕 점(point)을 찍어 정함", cognates: "point(점)", group: "규칙·정의" },
+                { word: "educate", meaning: "교육하다", root: "e(밖으로) + duc(이끌다) + ate → 아이 머릿속 잠재력을 밖으로 이끌어냄", cognates: "produce(생산하다)", group: "지원·도움" },
+                { word: "advent", meaning: "도래, 출현", root: "ad(~로) + vent(오다) → 새로운 시대가 우리 쪽으로 다가옴", cognates: "adventure(모험), prevent(막다)", group: "시간·순서" },
+                { word: "mix", meaning: "섞다", root: "miscere(섞다) → 여러 재료를 한데 부어 하나로 만듦", cognates: "mixture(혼합물)", group: "행동·작용" },
+                { word: "outstanding", meaning: "뛰어난", root: "out(밖으로) + stand(서다) + ing → 평범한 무리 밖으로 혼자 툭 튀어나와 선", cognates: "stand(서다)", group: "수준·규모" },
+                { word: "tremendous", meaning: "엄청난", root: "trem(떨다) + endous → 너무 거대해서 바라보면 다리가 후들거리는", cognates: "tremble(떨다)", group: "수준·규모" },
+                { word: "on average", meaning: "평균적으로", root: "average(평균) → 튀는 부분 없이 전체를 골고루 평평하게 나눴을 때", cognates: "average(평균)", group: "수준·규모" },
+                { word: "perceive", meaning: "인지하다", root: "per(완전히) + ceiv(잡다) → 오감을 통해 외부 정보를 머리로 완전히 쥐어 파악함", cognates: "capture(잡다)", group: "사고·판단" },
+                { word: "definite", meaning: "명확한", root: "de(완전히) + fin(끝내다, 선긋다) + ite → 뜻의 한계를 선 그어 완전히 정해놓은", cognates: "final(마지막의)", group: "규칙·정의" },
+                { word: "donor", meaning: "기부자", root: "don(선물) + or → 보답 바라지 않고 값진 선물을 주는 사람", cognates: "donate(기부하다)", group: "사람·역할" },
+                { word: "alternate", meaning: "번갈아 나오는", root: "alter(다른) + ate → 이것 했다가 '다른' 것 했다가 자꾸 순서를 바꾸는", cognates: "alternative(대안)", group: "형태·구조" },
+                { word: "definition", meaning: "정의", root: "define(정의하다) + ition → 말의 의미가 어디까지인지 울타리(fin)를 쳐둔 것", cognates: "define(정의하다)", group: "규칙·정의" },
+                { word: "vastly", meaning: "대단히", root: "vast(거대한) + ly → 사막처럼 텅 비고(vast) 넓어 끝이 안 보일 정도로", cognates: "waste(낭비하다)", group: "수준·규모" },
+                { word: "financial", meaning: "재정의", root: "finance(재정) + ial → 빚을 갚아 거래를 끝냈다(fin)는 증서와 관련된", cognates: "final(마지막의)", group: "돈·경제" },
+                { word: "employee", meaning: "종업원", root: "employ(고용하다) + ee(당하는 사람) → 남의 일(봉투)에 접혀(plic) 쓰임을 당하는 자", cognates: "employ(고용하다)", group: "사람·역할" },
+                { word: "give up", meaning: "포기하다", root: "give(주다) + up(완전히) → 내가 가진 권리나 미련을 완전히 위로 던져버림", cognates: "give(주다)", group: "행동·작용" }
+            ],
+            "8강": [
+                { word: "scores of", meaning: "수십의, 많은", root: "score(스무 개) + of → 20개짜리 묶음이 여러 개 있다는 뜻에서 확장", cognates: "score(점수, 20)", group: "수량·비율" },
+                { word: "economy", meaning: "경제, 경기", root: "eco(집) + nomy(관리) → 옛날 집안 살림을 알뜰히 관리하던 것에서 국가 살림으로 확장", cognates: "economic(경제의)", group: "사회·제도" },
+                { word: "belongings", meaning: "소유물, 재산", root: "belong(속하다) + ings → 어떤 사람에게 '속해 있는' 물건들", cognates: "long(긴 - 오랫동안 함께함)", group: "소유·재산" },
+                { word: "precision", meaning: "정확성", root: "pre(미리) + cis(자르다) + ion → 불필요한 걸 미리 다 잘라내서 딱 맞아떨어지는 성질", cognates: "scissors(가위), decide(결정하다)", group: "성질·상태" },
+                { word: "journalism", meaning: "언론계", root: "journ(하루) + al + ism → 매일 일어나는 일을 글로 적어 세상에 알리는 활동", cognates: "journey(여행 - 원래 하루 이동 거리)", group: "기록·정보" },
+                { word: "precisely", meaning: "정확하게", root: "precise(정확한) + ly → 오차나 군더더기가 완전히 잘려(cis) 나간 상태로", cognates: "precise(정확한)", group: "성질·상태" },
+                { word: "operate", meaning: "운영하다, 수술하다", root: "oper(일) + ate → 기계나 도구를 쥐고 내 손으로 직접 뚝딱뚝딱 일하다", cognates: "cooperate(협력하다)", group: "행동·작업" },
+                { word: "inaccurate", meaning: "부정확한", root: "in(부정) + ac(에) + cur(돌보다) + ate → 정성스레 돌보지 않아 틀린 부분이 있는", cognates: "accurate(정확한), cure(치료하다)", group: "성질·상태" },
+                { word: "reverse", meaning: "반대의, 뒤집다", root: "re(뒤로) + vers(돌리다) + e → 가던 길을 반대로 휙 돌려 돌아가게 만들다", cognates: "universe(우주), convert(전환하다)", group: "방향·변화" },
+                { word: "demonstration", meaning: "시범, 시위", root: "de(완전히) + monstr(보여주다) + ation → 말로만 안 하고 직접 눈앞에서 행동으로 보여줌", cognates: "monster(괴물 - 신의 경고)", group: "행동·작업" },
+                { word: "estimation", meaning: "판단, 평가", root: "estimate(평가하다) + ion → 정확힌 몰라도 대충 가치를 매겨보는(aestimare) 과정", cognates: "esteem(존경하다)", group: "사고·판단" },
+                { word: "trendy", meaning: "최신 유행의", root: "trend(흐름) + y → 세상이 굴러가는(trendan) 방향을 가장 잘 타고 있는", cognates: "trend(추세)", group: "시간·흐름" },
+                { word: "documentary", meaning: "다큐멘터리, 기록의", root: "doc(가르치다) + ument + ary → 누군가를 가르치기 위해 사실만을 기록해 놓은 영상", cognates: "doctor(의사, 박사)", group: "기록·정보" },
+                { word: "economics", meaning: "경제학", root: "economy(경제) + ics(학문) → 돈이 돌고 살림살이가 유지되는 원리를 연구하는 학문", cognates: "economy(경제)", group: "사회·제도" },
+                { word: "submission", meaning: "복종, 제출", root: "sub(아래로) + miss(보내다) + ion → 힘센 사람 아래로 나를 내려보내어 엎드리는 것", cognates: "submit(제출하다), mission(임무)", group: "행동·작업" },
+                { word: "store", meaning: "저장하다", root: "staurare(세우다) → 나중에 쓰기 위해 창고에 물건을 든든히 세워(쌓아)두다", cognates: "restore(복구하다)", group: "소유·재산" },
+                { word: "grasp", meaning: "파악하다, 잡다", root: "고대 영어 græspan → 손으로 꽉 쥐듯, 머리로 뜻을 확실하게 쥐어 이해하다", cognates: "-", group: "사고·판단" },
+                { word: "satisfactory", meaning: "만족스러운", root: "satis(충분한) + fact(만들다) + ory → 배부를 정도로 충분하게 채워진 느낌을 주는", cognates: "satisfy(만족시키다)", group: "성질·상태" },
+                { word: "avoidable", meaning: "피할 수 있는", root: "a(밖으로) + void(텅 빈) + able → 텅 비워버리고 도망쳐서 안 겪을 수 있는", cognates: "void(빈 공간)", group: "행동·작업" },
+                { word: "competitive", meaning: "경쟁적인", root: "com(함께) + pet(구하다) + itive → 여러 명이 우승컵을 향해 함께 달려드는 성향", cognates: "petition(청원), appetite(식욕)", group: "사회·제도" },
+                { word: "dissatisfaction", meaning: "불만", root: "dis(반대) + satisfaction(만족) → 충분히 채워지지(sat) 않아 마음이 불편한 상태", cognates: "satisfaction(만족)", group: "성질·상태" },
+                { word: "evaluate", meaning: "평가하다", root: "e(밖으로) + val(가치) + uate → 사람이나 물건의 숨겨진 가치를 밖으로 끌어내 매기다", cognates: "value(가치)", group: "사고·판단" },
+                { word: "conserve", meaning: "보존하다", root: "con(함께) + serv(지키다) + e → 여러 사람이 힘을 모아 훼손되지 않게 지키다", cognates: "reserve(예약하다)", group: "행동·작업" },
+                { word: "seize", meaning: "장악하다, 붙잡다", root: "고대 프랑스어 seisir(소유하다) → 무력이나 법으로 남의 것을 강제로 움켜쥐다", cognates: "-", group: "행동·작업" },
+                { word: "allocate", meaning: "할당하다", root: "ad(~에) + loc(장소) + ate → 물건이나 돈을 각각 알맞은 장소(주인)에 배치해 주다", cognates: "local(지역의), location(위치)", group: "소유·재산" },
+                { word: "celebration", meaning: "축하, 기념", root: "celebrate(기념하다) + ion → 축제에 사람이 왁자지껄(celeber) 모여 즐기는 일", cognates: "celebrity(유명인)", group: "행동·작업" },
+                { word: "privacy", meaning: "사생활", root: "priv(빼앗다, 떼어놓다) + acy → 공공의 시선으로부터 나를 떼어내어 혼자 두는 상태", cognates: "deprive(빼앗다)", group: "성질·상태" },
+                { word: "accuracy", meaning: "정확성", root: "ac(에) + cur(돌보다) + acy → 대충 안 하고 정성스럽게 돌보아 틀림이 없는 상태", cognates: "accurate(정확한), cure(치료하다)", group: "성질·상태" },
+                { word: "preservation", meaning: "보존", root: "preserve(보존하다) + ation → 미리(pre) 울타리를 쳐서 안전하게 지키는(serv) 행위", cognates: "preserve(보존하다)", group: "행동·작업" },
+                { word: "avoidance", meaning: "회피", root: "avoid(피하다) + ance → 텅 비워두고(void) 도망가서 마주치지 않는 행동", cognates: "avoid(피하다)", group: "행동·작업" },
+                { word: "surrender", meaning: "항복하다", root: "sur(위로, 넘겨) + render(주다) → 내 권리나 무기를 적의 손위로 넘겨주다", cognates: "render(주다, 만들다)", group: "행동·작업" },
+                { word: "accurately", meaning: "정확하게", root: "accurate(정확한) + ly", cognates: "accurate(정확한)", group: "성질·상태" },
+                { word: "minority", meaning: "소수", root: "minor(더 작은) + ity → 전체에서 크기나 수가 더 적은(minor) 무리", cognates: "minor(사소한), minus(빼기)", group: "수량·비율" },
+                { word: "theoretical", meaning: "이론의", root: "theory(이론) + ical → 눈으로 본(thea) 것을 머릿속으로 고찰한 것과 관련된", cognates: "theater(극장)", group: "사고·판단" },
+                { word: "instead of", meaning: "~대신에", root: "in(~의 자리에) + stead(장소) + of → 원래 있어야 할 것의 장소(stead)에 들어간", cognates: "steady(꾸준한 - 제자리에 있는)", group: "관계·연결" },
+                { word: "designate", meaning: "지정하다", root: "de(확실히) + sign(표시) + ate → 수많은 것 중 딱 이것이라고 도장(표시)을 찍다", cognates: "sign(서명)", group: "사고·판단" },
+                { word: "innovation", meaning: "혁신", root: "in(안으로) + nov(새로운) + ation → 낡은 틀 안으로 완전히 새로운 것을 들여옴", cognates: "novel(소설, 새로운)", group: "방향·변화" },
+                { word: "accuse", meaning: "비난하다", root: "ad(~쪽으로) + cause(이유, 소송) → 누군가를 향해 네가 원인(잘못)이라고 소송을 검", cognates: "cause(원인), excuse(변명)", group: "소통·표현" },
+                { word: "discomfort", meaning: "불편", root: "dis(반대) + com(완전히) + fort(강한) → 편안하게 다독여주는 힘(fort)이 사라진 상태", cognates: "comfort(편안함), force(힘)", group: "성질·상태" },
+                { word: "tendency", meaning: "경향, 추세", root: "tend(뻗다) + ency → 사람들의 행동이나 마음이 어느 한쪽으로 쭉 뻗어 가는 흐름", cognates: "extend(연장하다)", group: "시간·흐름" },
+                { word: "refreshed", meaning: "상쾌한", root: "re(다시) + fresh(신선한) + ed → 낡고 지친 몸을 씻어내어 갓 딴 채소처럼 생기 도는", cognates: "fresh(신선한)", group: "성질·상태" },
+                { word: "disastrous", meaning: "처참한", root: "dis(나쁜) + aster(별) + ous → 하늘의 별자리가 어긋나 끔찍한 재앙이 닥친 것 같은", cognates: "astronaut(우주비행사)", group: "성질·상태" },
+                { word: "satisfy", meaning: "만족시키다", root: "satis(충분한) + fy(만들다) → 배가 부를 정도로 꽉 채워 충분하게 만들다", cognates: "satisfaction(만족)", group: "행동·작업" },
+                { word: "contentment", meaning: "만족", root: "con(완전히) + ten(잡다) + ment → 내 그릇 안에 원하는 것을 꽉 잡고 담아둔 든든함", cognates: "contain(포함하다)", group: "성질·상태" },
+                { word: "flee", meaning: "달아나다", root: "고대 영어 fleon(도망가다) → 무서워서 새처럼 훌쩍 날아서(fly와 동원어) 도망침", cognates: "fly(날다)", group: "행동·작업" },
+                { word: "infectious", meaning: "전염성의", root: "in(안에) + fect(만들다, 오염) + ious → 병균이 몸 안에 들어와 오염을 만드는 성질이 강한", cognates: "infect(감염시키다)", group: "성질·상태" },
+                { word: "comfortable", meaning: "편안한", root: "com(완전히) + fort(강한) + able → 튼튼한 요새(fort)에 들어간 것처럼 마음이 놓이는", cognates: "fort(요새)", group: "성질·상태" },
+                { word: "competition", meaning: "경쟁", root: "com(함께) + pet(구하다) + ition → 하나의 우승컵을 구하려고 여러 명이 달려듦", cognates: "compete(경쟁하다)", group: "사회·제도" },
+                { word: "innovator", meaning: "혁신자", root: "innovate(혁신하다) + or → 낡은 시스템을 깨고 새로운(nov) 방식을 들여오는 사람", cognates: "innovate(혁신하다)", group: "사람·역할" },
+                { word: "innovative", meaning: "혁신적인", root: "in(안으로) + nov(새로운) + ative → 새로운 걸 두려워하지 않고 도입하는 성향의", cognates: "renovate(수리하다)", group: "성질·상태" },
+                { word: "journalist", meaning: "언론인", root: "journal(신문) + ist → 매일 일어나는 일(journ)을 취재해 신문에 쓰는 사람", cognates: "journey(여행)", group: "사람·역할" },
+                { word: "blame A for B", meaning: "B의 책임을 A에 돌리다", root: "blame(비난) + A + for(이유) + B", cognates: "blame(비난하다)", group: "소통·표현" },
+                { word: "oppose", meaning: "반대하다", root: "ob(반대하여) + pose(두다) → 상대방이 가는 길 앞에 떡 하니 장애물을 두다", cognates: "opposite(반대의), position(위치)", group: "행동·작업" },
+                { word: "celebrity", meaning: "유명 인사", root: "celeber(많은 사람이 모인) + ity → 가는 곳마다 축제처럼 사람들이 왁자지껄 모여드는 사람", cognates: "celebrate(기념하다)", group: "사람·역할" },
+                { word: "refresh", meaning: "상쾌하게 하다", root: "re(다시) + fresh(신선한) → 더운 날 찬물을 마셔 몸을 다시(re) 신선하게 만듦", cognates: "fresh(신선한)", group: "행동·작업" },
+                { word: "infect", meaning: "감염시키다", root: "in(안에) + fect(만들다) → 세균이 남의 몸 안으로 몰래 들어가 나쁜 영향을 만들다", cognates: "effect(효과), factory(공장)", group: "행동·작업" },
+                { word: "assignment", meaning: "할당, 과제", root: "ad(~에) + sign(표시) + ment → 학생이나 직원마다 '이건 네 몫'이라고 도장 찍어 나눠준 것", cognates: "assign(할당하다), sign(표시)", group: "사회·제도" },
+                { word: "major", meaning: "대부분의", root: "magnus(큰)의 비교급 → 여러 개 중 크기나 숫자가 더 큰(그래서 주요한)", cognates: "majority(대다수)", group: "수량·비율" },
+                { word: "opposition", meaning: "반대, 방해", root: "oppose(반대하다) + ition → 맞은편에(ob) 자리 잡고 놓여(pos) 있는 것", cognates: "oppose(반대하다)", group: "사고·판단" }
+            ]
+        };
+        let currentLesson = "1강";
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let currentFlatWordList = [];
+
+        function renderMenu() {
+            const menuContainer = document.getElementById('menuContainer');
+            let menuHTML = '';
+
+            for (let i = 1; i <= 8; i++) {
+                const lesson = `${i}강`;
+                // 각 강의에 데이터가 있을 경우만 렌더링
+                if(database[lesson] && database[lesson].length > 0) {
+                    const safeId = `menu-lesson-${i}`;
+                    menuHTML += `
+                        <button id="${safeId}" onclick="loadLesson('${lesson}', '${safeId}')" 
+                            class="menu-item w-full text-left px-6 py-3 text-sm text-slate-600 font-medium hover:bg-slate-100 transition flex items-center group">
+                            <div class="w-2 h-2 rounded-full bg-slate-300 mr-3 group-hover:bg-indigo-400 transition-colors"></div>
+                            ${lesson} (${database[lesson].length}단어)
+                        </button>
+                    `;
+                }
+            }
+            menuContainer.innerHTML = menuHTML;
+        }
+
+        function loadLesson(lesson, menuId) {
+            // 모든 메뉴 항목 액티브 클래스 초기화
+            document.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.remove('active');
+                el.querySelector('div').classList.replace('bg-indigo-600', 'bg-slate-300');
             });
-            htmlContent += `</div></div>`;
-        }
-        listView.innerHTML = htmlContent;
-        updateFlashcard();
-    }
+            
+            // 선택된 메뉴 항목 액티브 처리
+            const activeMenu = document.getElementById(menuId);
+            if(activeMenu) {
+                activeMenu.classList.add('active');
+                activeMenu.querySelector('div').classList.replace('bg-slate-300', 'bg-indigo-600');
+            }
 
-    function toggleAccordion(id) {
-        const content = document.getElementById(`content-${id}`);
-        const icon = document.getElementById(`icon-${id}`);
-        
-        if (content.classList.contains('open')) {
-            content.classList.remove('open');
-            icon.classList.remove('rotate-180');
-        } else {
-            content.classList.add('open');
-            icon.classList.add('rotate-180');
-        }
-    }
+            // 헤더 텍스트 변경
+            document.getElementById('currentLessonTitle').innerText = lesson;
+            document.getElementById('modeToggleBtn').classList.remove('hidden');
 
-    function toggleMode() {
-        const listView = document.getElementById('listView');
-        const flashcardView = document.getElementById('flashcardView');
-        const modeBtn = document.getElementById('modeToggleBtn');
-        
-        if (flashcardView.classList.contains('hidden')) {
-            flashcardView.classList.remove('hidden');
-            flashcardView.classList.add('flex');
-            modeBtn.innerHTML = '<i class="fa-solid fa-list mr-1"></i> 목록보기';
+            // 전역 데이터 세팅
+            currentLesson = lesson;
+            currentFlatWordList = database[lesson];
+            currentCardIndex = 0; 
+
+            // 모바일이면 메뉴 닫기
+            if(window.innerWidth < 768) {
+                toggleSidebar();
+            }
+            
+            // 리스트 다시 그리기
+            renderList();
+        }
+
+        function renderList() {
+            const listView = document.getElementById('listView');
+            let htmlContent = '';
+            
+            // 그룹별로 나누기
+            const groupedData = currentFlatWordList.reduce((acc, word) => {
+                if (!acc[word.group]) acc[word.group] = [];
+                acc[word.group].push(word);
+                return acc;
+            }, {});
+
+            // 카운터 변수를 그룹 바깥에서 초기화 (고유 ID 생성용)
+            let globalWordIndex = 0;
+
+            for (const [groupName, groupWords] of Object.entries(groupedData)) {
+                htmlContent += `
+                    <div class="mb-6 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-indigo-50 border-b border-indigo-100 py-2.5 px-4 flex items-center">
+                            <i class="fa-solid fa-layer-group text-indigo-500 mr-2 text-sm"></i>
+                            <h2 class="text-sm font-bold text-indigo-800">${groupName}</h2>
+                        </div>
+                        <div class="divide-y divide-slate-100">
+                `;
+                
+                groupWords.forEach((item) => {
+                    const id = `word-${globalWordIndex++}`;
+                    htmlContent += `
+                        <div>
+                            <div class="p-4 flex justify-between items-center cursor-pointer hover:bg-slate-50 transition" onclick="toggleAccordion('${id}')">
+                                <div class="pr-4">
+                                    <h3 class="text-lg font-extrabold text-slate-800">${item.word}</h3>
+                                    <p class="text-[0.9rem] font-medium text-slate-500 mt-0.5 break-keep">${item.meaning}</p>
+                                </div>
+                                <div class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-400 flex-shrink-0">
+                                    <i id="icon-${id}" class="fa-solid fa-chevron-down transition-transform duration-300 text-sm"></i>
+                                </div>
+                            </div>
+                            
+                            <div id="content-${id}" class="accordion-content bg-slate-50 px-5 border-t border-slate-100">
+                                <div class="mb-3 mt-1">
+                                    <span class="inline-block bg-indigo-100 text-indigo-800 text-[10px] px-2 py-1 rounded-md font-bold mb-1.5 uppercase tracking-wide"><i class="fa-solid fa-seedling mr-1"></i> 메타인지 어원 스토리</span>
+                                    <p class="text-[0.85rem] text-slate-700 leading-relaxed font-medium break-keep">${item.root}</p>
+                                </div>
+                                <div>
+                                    <span class="inline-block bg-teal-100 text-teal-800 text-[10px] px-2 py-1 rounded-md font-bold mb-1.5 uppercase tracking-wide"><i class="fa-solid fa-link mr-1"></i> 패밀리 단어 (Cognates)</span>
+                                    <p class="text-[0.85rem] text-slate-500 font-medium break-keep">${item.cognates}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                htmlContent += `</div></div>`;
+            }
+            listView.innerHTML = htmlContent;
+            
+            // 카드 모드가 켜져 있으면 카드도 업데이트
             updateFlashcard();
-        } else {
-            flashcardView.classList.add('hidden');
-            flashcardView.classList.remove('flex');
-            modeBtn.innerHTML = '<i class="fa-solid fa-clone mr-1"></i> 카드모드';
         }
-    }
 
-    function updateFlashcard() {
-        const item = db[currentCardIndex];
-        
-        // 플래시카드 그룹명에서 번호 제거하여 깔끔하게 표시
-        let cleanGroupName = item.group.split('. ')[1] || item.group;
-        
-        document.getElementById('cardGroup').innerText = cleanGroupName;
-        document.getElementById('cardWord').innerText = item.word;
-        document.getElementById('cardWordBack').innerText = item.word;
-        document.getElementById('cardMeaning').innerText = item.meaning;
-        document.getElementById('cardRoot').innerText = item.root;
-        document.getElementById('cardCognates').innerText = item.cognates;
-        
-        document.getElementById('flashcardCounter').innerText = `${currentCardIndex + 1} / ${db.length}`;
-        
-        if(isFlipped) {
-            document.getElementById('flashcard').classList.remove('rotate-y-180');
-            isFlipped = false;
+        function toggleAccordion(id) {
+            const content = document.getElementById(`content-${id}`);
+            const icon = document.getElementById(`icon-${id}`);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
         }
-    }
 
-    function flipCard() {
-        const card = document.getElementById('flashcard');
-        isFlipped = !isFlipped;
-        if (isFlipped) {
-            card.classList.add('rotate-y-180');
-        } else {
-            card.classList.remove('rotate-y-180');
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+                overlay.classList.add('hidden');
+            } else {
+                sidebar.classList.add('open');
+                overlay.classList.remove('hidden');
+            }
         }
-    }
 
-    function prevCard() {
-        currentCardIndex = (currentCardIndex > 0) ? currentCardIndex - 1 : db.length - 1;
-        updateFlashcard();
-    }
+        function toggleFlashcardMode() {
+            if(currentFlatWordList.length === 0) return;
+            
+            const flashcardView = document.getElementById('flashcardView');
+            const modeBtn = document.getElementById('modeToggleBtn');
+            const listView = document.getElementById('listView');
+            
+            if (flashcardView.classList.contains('hidden')) {
+                flashcardView.classList.remove('hidden');
+                flashcardView.classList.add('flex');
+                listView.classList.add('hidden');
+                modeBtn.innerHTML = '<i class="fa-solid fa-list mr-1"></i> 목록보기';
+                updateFlashcard();
+            } else {
+                flashcardView.classList.add('hidden');
+                flashcardView.classList.remove('flex');
+                listView.classList.remove('hidden');
+                modeBtn.innerHTML = '<i class="fa-solid fa-clone mr-1"></i> 카드모드';
+            }
+        }
 
-    function nextCard() {
-        currentCardIndex = (currentCardIndex < db.length - 1) ? currentCardIndex + 1 : 0;
-        updateFlashcard();
-    }
+        function updateFlashcard() {
+            if(currentFlatWordList.length === 0) return;
+            const item = currentFlatWordList[currentCardIndex];
+            
+            document.getElementById('cardGroup').innerText = item.group;
+            document.getElementById('cardWord').innerText = item.word;
+            document.getElementById('cardWordBack').innerText = item.word;
+            document.getElementById('cardMeaning').innerText = item.meaning;
+            document.getElementById('cardRoot').innerText = item.root;
+            document.getElementById('cardCognates').innerText = item.cognates;
+            
+            document.getElementById('flashcardCounter').innerText = `${currentCardIndex + 1} / ${currentFlatWordList.length}`;
+            
+            // 카드를 뒤집은 상태에서 넘어가면 다시 앞면으로 원상복구
+            if(isFlipped) {
+                document.getElementById('flashcard').classList.remove('rotate-y-180');
+                isFlipped = false;
+            }
+        }
 
-    // 앱 실행
-    window.onload = () => {
-        renderList();
-    };
-</script>
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            isFlipped = !isFlipped;
+            card.classList.toggle('rotate-y-180');
+        }
+
+        function prevCard() {
+            currentCardIndex = (currentCardIndex > 0) ? currentCardIndex - 1 : currentFlatWordList.length - 1;
+            updateFlashcard();
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex < currentFlatWordList.length - 1) ? currentCardIndex + 1 : 0;
+            updateFlashcard();
+        }
+
+        window.onload = () => {
+            renderMenu();
+            // 첫 번째 메뉴(1강)가 존재하면 자동 로드
+            if(database["1강"]) {
+                loadLesson("1강", "menu-lesson-1");
+            }
+        };
+    </script>
 </body>
 </html>
