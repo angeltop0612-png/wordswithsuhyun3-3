@@ -3,1387 +3,1056 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>워마 고등 베이직 모바일 단어장 (1~18강)</title>
+    <title>워드마스터 고등 베이직 - 단어장</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            touch-action: pan-y; /* 모바일에서 수평 스크롤 방지 */
-            -webkit-tap-highlight-color: transparent;
-        }
-        .app-container {
-            max-width: 480px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            min-height: 100vh;
-            min-height: 100dvh;
-            box-shadow: 0 0 20px rgba(0,0,0,0.05);
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
-        .hide-scroll::-webkit-scrollbar {
-            display: none;
-        }
-        .hide-scroll {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         
-        /* 플래시카드 애니메이션 */
-        .card-enter {
-            animation: slideInRight 0.3s forwards cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        .card-leave-left {
-            animation: slideOutLeft 0.3s forwards cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        .card-leave-right {
-            animation: slideOutRight 0.3s forwards cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
-        .reveal-content {
-            animation: fadeInDown 0.3s forwards ease-out;
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
         }
 
-        @keyframes slideInRight {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOutLeft {
-            from { transform: translateX(0); opacity: 1; }
-            to { transform: translateX(-100%); opacity: 0; }
-        }
-        @keyframes slideOutRight {
-            from { transform: translateX(0); opacity: 1; }
-            to { transform: translateX(100%); opacity: 0; }
-        }
-        @keyframes fadeInDown {
-            from { transform: translateY(-10px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
-        .btn-press {
-            transition: transform 0.1s ease;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .btn-press:active {
-            transform: scale(0.95);
-        }
-
-        /* 클릭 시 배경색 깜빡임 (O/X 피드백) */
-        .flash-correct {
-            animation: flashGreen 0.4s ease-out;
-        }
-        .flash-wrong {
-            animation: flashRed 0.4s ease-out;
-        }
-        @keyframes flashGreen {
-            0% { background-color: #d1fae5; }
-            100% { background-color: #f3f4f6; }
-        }
-        @keyframes flashRed {
-            0% { background-color: #ffe4e6; }
-            100% { background-color: #f3f4f6; }
-        }
+        .reveal-content { animation: fadeIn 0.4s ease-out forwards; }
+        .btn-press:active { transform: scale(0.96); transition: transform 0.1s; }
+        
+        #app-container { height: 100dvh; display: flex; flex-direction: column; }
     </style>
 </head>
-<body class="text-gray-800 antialiased selection:bg-indigo-200">
-
-    <div id="app" class="app-container">
+<body class="bg-gray-100 text-gray-800 antialiased selection:bg-indigo-200">
+    <div id="app-container" class="max-w-md mx-auto bg-white shadow-2xl relative overflow-hidden">
         
-        <!-- Header -->
-        <header class="bg-indigo-600 text-white p-4 flex items-center justify-between shadow-md z-20 sticky top-0">
-            <button id="back-btn" class="text-white hidden w-10 h-10 flex items-center justify-center rounded-full hover:bg-indigo-500 transition btn-press">
-                <i class="fas fa-chevron-left text-lg"></i>
+        <header class="bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between sticky top-0 z-50">
+            <button id="back-btn" class="hidden text-gray-400 hover:text-gray-700 transition-colors p-2 -ml-2 rounded-full">
+                <i class="fas fa-chevron-left text-xl"></i>
             </button>
-            <h1 id="header-title" class="text-lg font-bold flex-1 text-center tracking-wide">워드마스터 고등 베이직</h1>
-            <div id="spacer" class="w-10"></div> 
+            <h1 id="header-title" class="text-lg font-bold text-gray-800 tracking-tight flex-1 text-center">워드마스터 어원 묶음장</h1>
+            <div class="w-8"></div> <!-- 균형을 위한 빈 공간 -->
         </header>
 
-        <!-- Menu Screen (View 1) -->
+        <!-- Menu Screen (Day Selection) -->
         <main id="view-menu" class="flex-1 overflow-y-auto hide-scroll p-5 bg-gray-50 flex flex-col">
             <div class="mb-6 mt-4 text-center">
-                <h2 class="text-2xl font-extrabold text-gray-800 mb-2 tracking-tight">학습할 Day 선택</h2>
-                <p class="text-gray-500 text-sm font-medium">1강 ~ 18강 • 어원 및 동계어 포함</p>
+                <h2 class="text-2xl font-extrabold text-gray-800 mb-2 tracking-tight">강의(Day) 선택</h2>
+                <p class="text-gray-500 text-sm font-medium">단어들이 같은 어근끼리 묶여 있습니다.</p>
             </div>
             
-            <div class="flex items-center justify-center mb-8">
-                <div class="bg-gray-200/80 p-1 rounded-xl flex inline-flex shadow-inner">
-                    <button id="mode-random" class="px-4 py-2 text-sm rounded-lg bg-white shadow-sm font-bold text-indigo-600 transition-all">🔀 랜덤 섞기</button>
-                    <button id="mode-ety" class="px-4 py-2 text-sm rounded-lg text-gray-500 font-bold hover:text-gray-700 transition-all">📚 어원별 묶기</button>
-                </div>
-            </div>
-
             <div id="lecture-grid" class="grid grid-cols-2 gap-4 pb-10">
                 <!-- Javascript로 Day 버튼들이 렌더링됩니다 -->
             </div>
         </main>
 
-        <!-- Test Screen (View 2) -->
-        <main id="view-test" class="flex-1 hidden flex-col relative bg-gray-100 overflow-hidden">
-            <!-- Progress Bar -->
-            <div class="w-full bg-gray-200 h-1.5 relative z-10">
-                <div id="progress-bar" class="bg-indigo-600 h-1.5 transition-all duration-300" style="width: 0%"></div>
-            </div>
-            
-            <div class="flex justify-between items-center px-6 py-3 text-sm font-bold text-gray-500 bg-white shadow-sm z-10 relative">
-                <span id="progress-text" class="tracking-widest">1 / 50</span>
-                <span id="lecture-badge" class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg text-xs font-extrabold">Day 1</span>
-            </div>
-
-            <!-- Flashcard Container -->
-            <div class="flex-1 flex flex-col items-center justify-center p-5 w-full h-full relative z-0" id="card-container">
-                <div id="flashcard" class="w-full h-full max-h-[500px] bg-white rounded-[2rem] shadow-xl border border-gray-100 p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 relative overflow-y-auto hide-scroll group">
-                    
-                    <div id="tap-instruction" class="absolute top-6 text-[11px] font-bold tracking-widest uppercase text-gray-400 animate-pulse bg-gray-50 px-3 py-1 rounded-full">
-                        <i class="far fa-hand-pointer mr-1"></i> Tap to flip
-                    </div>
-
-                    <h2 id="word-en" class="text-4xl sm:text-5xl font-extrabold text-gray-900 mt-8 mb-4 tracking-tight break-words w-full px-2 transition-all">word</h2>
-                    
-                    <div id="answer-section" class="hidden w-full flex-col items-center border-t border-gray-100 pt-6 mt-2">
-                        <p id="word-ko" class="text-2xl sm:text-3xl font-bold text-indigo-600 mb-8 break-keep px-2 leading-snug"></p>
-                        
-                        <div class="w-full bg-gray-50 rounded-2xl p-5 text-left border border-gray-100 shadow-inner space-y-4">
-                            <div>
-                                <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 flex items-center">
-                                    <i class="fas fa-sitemap mr-1.5 text-blue-400"></i> 어원 (Etymology)
-                                </h3>
-                                <p id="word-ety" class="text-[13px] sm:text-sm text-gray-700 leading-relaxed"></p>
-                            </div>
-                            <div class="h-px bg-gray-200 w-full"></div>
-                            <div>
-                                <h3 class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 flex items-center">
-                                    <i class="fas fa-link mr-1.5 text-emerald-400"></i> 동계어 (Cognates)
-                                </h3>
-                                <p id="word-cog" class="text-[13px] sm:text-sm text-gray-700 leading-relaxed font-medium"></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Action Buttons (O / X) -->
-            <div id="action-buttons" class="hidden w-full px-5 pb-8 pt-2 grid-cols-2 gap-4 bg-gradient-to-t from-gray-100 via-gray-100 to-transparent z-10 relative">
-                <button id="btn-wrong" class="bg-white border-2 border-rose-500 text-rose-600 font-bold text-lg py-4 rounded-2xl shadow-sm hover:bg-rose-50 btn-press flex flex-col items-center justify-center">
-                    <i class="fas fa-times text-2xl mb-1"></i>
-                    <span class="text-sm">몰라요</span>
-                </button>
-                <button id="btn-correct" class="bg-emerald-500 text-white font-bold text-lg py-4 rounded-2xl shadow-md hover:bg-emerald-600 btn-press flex flex-col items-center justify-center">
-                    <i class="fas fa-check text-2xl mb-1"></i>
-                    <span class="text-sm">알아요</span>
-                </button>
+        <!-- List Screen (Word List View) -->
+        <main id="view-list" class="flex-1 hidden flex-col bg-gray-50 overflow-y-auto hide-scroll relative pb-10">
+            <div class="p-5" id="list-container">
+                <!-- Javascript로 리스트 렌더링 -->
             </div>
         </main>
 
-        <!-- Result Screen (View 3) -->
-        <main id="view-result" class="flex-1 hidden flex-col bg-white overflow-y-auto hide-scroll pb-28">
-            <div class="bg-indigo-600 text-white text-center py-12 px-4 rounded-b-[3rem] shadow-lg relative">
-                <i class="fas fa-award text-5xl text-yellow-400 mb-3 drop-shadow-md"></i>
-                <h2 class="text-3xl font-extrabold mb-2 tracking-tight">학습 완료!</h2>
-                <p class="text-indigo-100 opacity-90 mb-8 font-medium">오늘의 학습 결과를 확인하세요.</p>
-                <div class="flex justify-center gap-10">
-                    <div class="text-center">
-                        <p class="text-xs font-bold tracking-widest text-indigo-200 mb-1 uppercase">정답</p>
-                        <p id="score-correct" class="text-4xl font-extrabold text-emerald-300">0</p>
-                    </div>
-                    <div class="w-px bg-indigo-400/50"></div>
-                    <div class="text-center">
-                        <p class="text-xs font-bold tracking-widest text-indigo-200 mb-1 uppercase">오답</p>
-                        <p id="score-wrong" class="text-4xl font-extrabold text-rose-300">0</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="p-6 mt-4">
-                <h3 class="text-lg font-bold text-gray-800 mb-4 pb-2 border-b-2 border-gray-100 flex items-center justify-between">
-                    <span class="flex items-center"><i class="fas fa-clipboard-list mr-2 text-indigo-500"></i>복습이 필요한 단어</span>
-                    <span id="review-count" class="bg-rose-100 text-rose-600 text-xs py-1 px-2.5 rounded-md font-bold">0개</span>
-                </h3>
-                
-                <div id="review-list" class="space-y-4 mt-6">
-                    <!-- Javascript로 오답 리스트가 렌더링됩니다 -->
-                </div>
-                
-                <div id="perfect-msg" class="hidden flex-col items-center justify-center py-16 text-gray-400">
-                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                        <i class="fas fa-star text-4xl text-yellow-400"></i>
-                    </div>
-                    <p class="text-xl font-bold text-gray-700 mb-1">완벽합니다!</p>
-                    <p class="text-sm font-medium">모든 단어를 마스터하셨습니다.</p>
-                </div>
-            </div>
-
-            <div class="fixed bottom-0 left-0 right-0 max-w-[480px] mx-auto bg-white/90 backdrop-blur-md border-t border-gray-100 p-5 pb-8 shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.05)]">
-                <button id="btn-home" class="w-full bg-gray-900 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-gray-800 btn-press text-lg tracking-wide">
-                    목록으로 돌아가기
-                </button>
-            </div>
-        </main>
-
-        <div id="modal-overlay" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-5 opacity-0 transition-opacity duration-200">
-            <div class="bg-white rounded-[2rem] p-7 w-full max-w-[320px] shadow-2xl transform scale-95 transition-transform duration-200" id="modal-content">
-                <div class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center mb-5 mx-auto">
-                    <i class="fas fa-exclamation-triangle text-2xl text-rose-500"></i>
-                </div>
-                <h3 class="text-xl font-extrabold text-gray-900 mb-2 text-center">학습을 중단할까요?</h3>
-                <p class="text-gray-500 text-sm mb-8 text-center leading-relaxed">지금 돌아가면 진행 상황이<br>저장되지 않습니다.</p>
-                <div class="flex space-x-3">
-                    <button id="btn-modal-cancel" class="flex-1 bg-gray-100 text-gray-700 font-bold py-3.5 rounded-xl hover:bg-gray-200 btn-press">계속 학습</button>
-                    <button id="btn-modal-confirm" class="flex-1 bg-rose-500 text-white font-bold py-3.5 rounded-xl hover:bg-rose-600 btn-press shadow-md shadow-rose-200">중단하기</button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <script>
-        // Database: Day -> [ [Word, Meaning, Etymology, Cognate], ... ]
         const db = {
             1: [
-                ["considerate", "사려 깊은", "con(함께)+sider(별)+ate", "consider, consideration"],
-                ["exclude", "제외하다, 배제하다", "ex(밖으로)+clude(닫다)", "include, conclude"],
-                ["emotional", "감정의, 정서의", "e(밖으로)+mot(움직이다)+ion+al", "emotion, motion"],
-                ["expression", "표현, 표정", "ex(밖으로)+press(누르다)+ion", "express, pressure"],
-                ["refusal", "거절, 거부", "re(뒤로)+fus(붓다)+al", "refuse, confuse"],
-                ["succeed", "성공하다, 계승하다", "sub(가까이)+ceed(가다)", "success, succession"],
-                ["pursue", "추구하다", "pro(앞으로)+sequi(따르다)", "pursuit"],
-                ["practice", "실행, 관습, 연습", "pract(행동하다)+ice", "practical"],
-                ["provision", "공급, 준비", "pro(앞으로)+vis(보다)+ion", "provide"],
-                ["productive", "생산적인", "pro(앞으로)+duct(이끌다)+ive", "produce, product"],
-                ["collide with", "~와 충돌하다", "col(함께)+lide(부딪치다)", "collision"],
-                ["inclusion", "포함", "in(안으로)+clus(닫다)+ion", "include, exclusive"],
-                ["rare", "드문, 희귀한", "라틴어 rarus (얇은, 듬성한)", "rarely, rarity"],
-                ["location", "장소, 위치", "loc(장소)+ation", "locate, local"],
-                ["woe", "비애, 비통", "고대 영어 wa (슬픔의 감탄사)", "woeful"],
-                ["situate", "~의 위치를 정하다", "situ(위치)+ate", "situation, site"],
-                ["consideration", "고려", "con(함께)+sider(별)+ation", "consider"],
-                ["certainty", "확실성", "certain(확실한)+ty", "certain, ascertain"],
-                ["rely on", "~에 의존하다", "re(강조)+ly(묶다) + on", "reliable, reliance"],
-                ["product", "제품, 생산품, 결과", "pro(앞으로)+duct(이끌다)", "produce"],
-                ["momentary", "순간적인", "moment(순간)+ary", "moment"],
-                ["context", "문맥, 상황", "con(함께)+text(짜다)", "text, textile"],
-                ["disbelief", "불신, 불신앙", "dis(반대)+belief(믿음)", "believe, belief"],
-                ["recovery", "회복", "re(다시)+cover(덮다)+y", "recover"],
-                ["similarly", "유사하게", "simil(같은)+ar+ly", "similar, simulate"],
-                ["enhance", "향상하다, 높이다", "en(강조)+altus(높은)", "enhancement"],
-                ["similarity", "유사점", "simil(같은)+arity", "similar"],
-                ["indifference", "무관심", "in(부정)+difference(차이)", "indifferent"],
-                ["feeling", "감정, 느낌", "feel(느끼다)+ing", "feel"],
-                ["emergence", "출현, 발생", "e(밖으로)+merg(빠지다)+ence", "emerge, emergency"],
-                ["slightly", "약간", "slight(가벼운)+ly", "slight"],
-                ["count on", "~에 의지하다", "count(계산/믿다) + on", "count"],
-                ["improvement", "개선, 향상", "im(안으로)+prove(이익)+ment", "improve"],
-                ["sentiment", "감정, 정서", "sent(느끼다)+ment", "sense, sentimental"],
-                ["uncertain", "불확실한", "un(부정)+certain(확실한)", "certainty"],
-                ["advance", "전진, 발전", "ab(부터)+ante(앞으로)", "advantage"],
-                ["momentous", "중대한", "moment(중요성)+ous", "moment"],
-                ["object", "목적, 목표", "ob(앞에)+ject(던지다)", "objective, reject"],
-                ["acceptance", "받아들임, 수락", "ad(쪽으로)+cept(잡다)+ance", "accept"],
-                ["productivity", "생산성", "product(생산품)+ivity", "productive"],
-                ["perform", "실행하다", "per(완전히)+form(형성하다)", "performance"],
-                ["trivial", "하찮은, 사소한", "tri(셋)+vi(길)+al", "trivia"],
-                ["meet ~ by chance", "~와 우연히 만나다", "meet + by chance(우연히)", "chance"],
-                ["faith", "믿음, 신뢰", "라틴어 fides (믿음)", "faithful, confide"],
-                ["production", "생산(량)", "pro(앞으로)+duct(이끌다)+ion", "produce"],
-                ["joy", "기쁨", "라틴어 gaudium (기쁨)", "joyful, enjoy"],
-                ["inclusive", "일체를 포함한", "in(안에)+clus(닫다)+ive", "include"],
-                ["complete", "완료하다", "com(완전히)+ple(채우다)+te", "completion"],
-                ["emotionally", "감정적으로", "emotion(감정)+al+ly", "emotional"],
-                ["amount", "양, 총액", "ad(로)+mount(오르다)", "mountain"],
-                ["purpose", "목적, 의도", "pur(앞에)+pose(두다)", "propose, position"],
-                ["search", "찾다", "라틴어 circare (돌아다니다)", "research"],
-                ["rejection", "거절, 거부", "re(뒤로)+ject(던지다)+ion", "reject"]
+                ['considerate', '사려 깊은', 'con(함께) + sider(별을 보다) + ate(형용사): 별을 보며 점치듯 깊이 생각하는', 'consider(고려하다), considerable(상당한)'],
+                ['exclude', '제외하다, 배제하다', 'ex(밖으로) + clud(닫다): 밖으로 몰아내고 문을 닫다', 'include(포함하다), exclusive(배타적인)'],
+                ['emotional', '감정의, 정서의', 'e(밖으로) + mot(움직이다) + ion(명사) + al(형용사): 마음이 밖으로 움직이는', 'emotion(감정), motion(움직임)'],
+                ['expression', '표현, 표정', 'ex(밖으로) + press(누르다) + ion(명사): 생각이나 감정을 밖으로 밀어내는 것', 'express(표현하다), impressive(인상적인)'],
+                ['refusal', '거절, 거부', 're(뒤로) + fus(붓다) + al(명사): 받은 것을 뒤로 다시 부어버림', 'refuse(거절하다), confuse(혼란시키다)'],
+                ['succeed', '성공하다, 계승하다', 'suc(아래에서) + ceed(가다): 아래에서 위로 올라가다 / 뒤를 이어가다', 'success(성공), succession(계승)'],
+                ['pursue', '추구하다', 'pur(앞으로) + sue(따르다): 목표를 향해 앞으로 계속 따라가다', 'pursuit(추구), suit(소송, 정장)'],
+                ['practice', '실행, 관습, 연습', 'pract(행동하다) + ice(명사): 계속해서 행동으로 옮기는 것', 'practical(실용적인)'],
+                ['provision', '공급, 준비', 'pro(앞을) + vis(보다) + ion(명사): 앞을 내다보고 미리 준비함', 'provide(공급하다), vision(시야)'],
+                ['productive', '생산적인', 'pro(앞으로) + duct(이끌다) + ive(형용사): 결과를 앞으로 계속 이끌어내는', 'produce(생산하다), product(제품)'],
+                ['collide with', '~와 충돌하다', 'col(함께) + lid(치다): 서로 함께 부딪히다', 'collision(충돌)'],
+                ['inclusion', '포함', 'in(안으로) + clus(닫다) + ion(명사): 안으로 넣고 문을 닫음', 'include(포함하다), conclusion(결론)'],
+                ['rare', '드문, 희귀한', '라틴어 rarus(띄엄띄엄 있는)에서 유래', 'rarely(드물게)'],
+                ['location', '장소, 위치', 'loc(장소) + ation(명사): 장소를 정함', 'locate(위치시키다), local(지역의)'],
+                ['woe', '비애, 비통', '슬픔을 나타내는 감탄사 wae에서 유래', 'woeful(비참한)'],
+                ['situate', '~의 위치를 정하다', 'situ(장소) + ate(동사): 장소에 두다', 'situation(상황)'],
+                ['consideration', '고려', 'con(함께) + sider(별을 보다) + ation(명사): 별을 보며 신중히 생각함', 'consider(고려하다), considerate(사려 깊은)'],
+                ['certainty', '확실성', 'cert(확실한) + ty(명사): 확실한 상태', 'certain(확실한)'],
+                ['rely on', '~에 의존하다', 're(뒤로) + ly(묶다): 뒤에 묶여 있다 -> 기대다', 'reliable(믿을 수 있는), reliance(의존)'],
+                ['product', '제품, 생산품', 'pro(앞으로) + duct(이끌다): 밖으로 이끌어낸 결과물', 'produce(생산하다), production(생산)'],
+                ['momentary', '순간적인', 'moment(순간) + ary(형용사): 순간에 일어나는', 'moment(순간), momentous(중대한)'],
+                ['context', '문맥, 상황', 'con(함께) + text(짜다): 함께 엮여 있는 글이나 상황', 'text(글), textile(직물)'],
+                ['disbelief', '불신, 불신앙', 'dis(반대) + belief(믿음): 믿지 않음', 'believe(믿다), belief(믿음)'],
+                ['recovery', '회복', 're(다시) + cover(덮다) + y(명사): 잃었던 것을 다시 덮어 찾음', 'recover(회복하다)'],
+                ['similarly', '유사하게', 'simil(비슷한) + ar(형용사) + ly(부사): 비슷한 방식으로', 'similar(비슷한), similarity(유사성)'],
+                ['enhance', '향상하다, 높이다', 'en(만들다) + hance(높은): 더 높게 만들다', 'enhancement(향상)'],
+                ['similarity', '유사점', 'simil(비슷한) + arity(명사): 비슷한 성질', 'similar(비슷한), assimilate(동화되다)'],
+                ['indifference', '무관심', 'in(부정) + differ(다르다) + ence(명사): 다르지 않다고 느낌 -> 무관심', 'indifferent(무관심한), difference(차이)'],
+                ['feeling', '감정, 느낌', 'feel(느끼다) + ing(명사): 느끼는 것', 'feel(느끼다)'],
+                ['emergence', '출현, 발생', 'e(밖으로) + merg(잠기다) + ence(명사): 물 밖으로 솟아나옴', 'emerge(나타나다), emergency(비상사태)'],
+                ['slightly', '약간', 'slight(가벼운, 적은) + ly(부사): 가벼운 정도로', 'slight(약간의)'],
+                ['count on', '~에 의지하다', 'count(세다) + on(~에 접촉하여): 믿고 계산에 넣다', 'account(계좌, 설명하다)'],
+                ['improvement', '개선, 향상', 'im(안으로) + prove(이익) + ment(명사): 안으로 이익을 가져옴 -> 나아짐', 'improve(개선하다)'],
+                ['sentiment', '감정, 정서', 'sent(느끼다) + ment(명사): 마음으로 느끼는 것', 'sense(감각), sensitive(민감한)'],
+                ['uncertain', '불확실한', 'un(부정) + certain(확실한): 확실하지 않은', 'certain(확실한), certainty(확실성)'],
+                ['advance', '전진, 발전', 'ad(~에) + vance(앞에): 앞으로 나아감', 'advanced(진보한), advantage(이점)'],
+                ['momentous', '중대한', 'moment(순간, 중요성) + ous(형용사): 아주 중요한 순간의', 'moment(순간), momentary(순간적인)'],
+                ['object', '목적, 목표, 반대하다', 'ob(~에 맞서) + ject(던지다): 앞에 던져진 것(목표/대상) 또는 맞서 던지다(반대하다)', 'objection(반대), objective(객관적인)'],
+                ['acceptance', '받아들임, 수용', 'ad(~에) + cept(잡다) + ance(명사): 내 쪽으로 잡아당김', 'accept(받아들이다), acceptable(받아들일 수 있는)'],
+                ['productivity', '생산성', 'pro(앞으로) + duct(이끌다) + ivity(명사): 생산해 내는 능력', 'produce(생산하다), productive(생산적인)'],
+                ['perform', '실행하다', 'per(완전히) + form(형태를 만들다): 형태를 완전히 갖추어 실행하다', 'performance(공연, 성과)'],
+                ['trivial', '하찮은, 사소한', 'tri(셋) + vi(길) + al(형용사): 세 길이 만나는 곳(흔한 곳)의 -> 사소한', 'triviality(사소함)'],
+                ['meet ~ by chance', '~와 우연히 만나다', 'by chance(우연히)가 meet와 결합', 'chance(기회, 우연)'],
+                ['faith', '믿음, 신뢰', '라틴어 fides(믿음)에서 유래', 'faithful(충실한)'],
+                ['production', '생산(량)', 'pro(앞으로) + duct(이끌다) + ion(명사): 만들어 내는 행위나 그 양', 'produce(생산하다), product(제품)'],
+                ['joy', '기쁨', '라틴어 gaudium(기쁨)에서 유래', 'joyful(기쁜), enjoy(즐기다)'],
+                ['inclusive', '일체를 포함한', 'in(안으로) + clus(닫다) + ive(형용사): 안으로 다 넣고 닫은', 'include(포함하다), inclusion(포함)'],
+                ['complete', '완료하다, 완전한', 'com(완전히) + plet(채우다): 완전히 채워진', 'completion(완료), completely(완전히)'],
+                ['emotionally', '감정적으로', 'emotion(감정) + al(형용사) + ly(부사): 감정적인 방식으로', 'emotion(감정), emotional(감정적인)'],
+                ['amount', '양, 총액', 'ad(~에) + mount(오르다): 산처럼 위로 쌓인 양', 'mount(오르다), mountain(산)'],
+                ['purpose', '목적, 의도', 'pur(앞에) + pose(두다): 마음속에 앞에 둔 것', 'propose(제안하다)'],
+                ['search', '찾다', '라틴어 circare(원을 그리며 돌아다니다)에서 유래', 'research(연구하다, 조사하다)'],
+                ['rejection', '거절, 거부', 're(뒤로) + ject(던지다) + ion(명사): 뒤로 던져버림', 'reject(거절하다)']
             ],
             2: [
-                ["fast", "빠른", "고대 영어 fæst (단단히 고정된)", "fasten"],
-                ["exposure", "노출, 폭로", "ex(밖으로)+pos(두다)+ure", "expose, position"],
-                ["legal", "법률의, 합법인", "leg(법)+al", "illegal, legislate"],
-                ["establishment", "설립, 확립", "stabl(안정된)+ish+ment", "establish, stable"],
-                ["cause", "야기하다", "라틴어 causa (이유)", "because, causal"],
-                ["insignificant", "무의미한", "in(부정)+sign(표시)+fic+ant", "significant"],
-                ["amateur", "아마추어", "라틴어 amator (사랑하는 자)", "amiable"],
-                ["credible", "신뢰할 수 있는", "cred(믿다)+ible", "credit, incredible"],
-                ["accomplishment", "성취, 업적", "ac(강조)+compli(채우다)+ment", "accomplish, complete"],
-                ["treat", "다루다, 처리하다", "tract(끌다) 변형", "treatment, contract"],
-                ["misleading", "오도하는", "mis(잘못)+lead(이끄다)+ing", "lead, mislead"],
-                ["unbelievable", "믿을 수 없는", "un(부정)+believ(믿다)+able", "believe"],
-                ["completely", "완전히", "com(완전히)+plet(채우다)+ely", "complete"],
-                ["total", "전체의", "라틴어 totus (전체)", "totality"],
-                ["worn-out", "지친, 진부한", "wear의 과거분사 worn + out", "wear"],
-                ["expertise", "전문 지식", "expert(전문가)+ise", "expert, experience"],
-                ["devotion", "헌신, 전념", "de(강조)+vot(맹세하다)+ion", "devote, vote"],
-                ["foundation", "설립, 토대", "found(세우다)+ation", "found, fundamental"],
-                ["essential", "필수적인", "esse(존재하다)+ent+ial", "essence"],
-                ["connection", "연결, 결속", "con(함께)+nect(묶다)+ion", "connect"],
-                ["dedication", "헌신", "de(강조)+dic(말하다)+ation", "dedicate, dictate"],
-                ["achievement", "성취", "a(에)+chieve(끝)+ment", "achieve, chief"],
-                ["specialist", "전문가", "special(특별한)+ist", "special"],
-                ["trustworthy", "신뢰할 수 있는", "trust(신뢰)+worthy(가치있는)", "trust, worth"],
-                ["pursue", "추적하다, 추구하다", "pro(앞으로)+sequi(따르다)", "pursuit, sequence"],
-                ["criminal", "범죄의, 범죄자", "crimin(범죄)+al", "crime"],
-                ["perception", "지각, 인식", "per(완전히)+cept(잡다)+ion", "perceive, accept"],
-                ["hide", "숨기다", "고대 영어 hydan (덮다)", "hidden"],
-                ["significant", "중대한", "sign(표시)+fic(만들다)+ant", "signify"],
-                ["separation", "분리, 구분", "se(떨어져)+par(나누다)+ation", "separate"],
-                ["combination", "결합, 조합", "com(함께)+bin(둘)+ation", "combine, binary"],
-                ["recognition", "인식, 인정", "re(다시)+cognit(알다)+ion", "recognize, cognition"],
-                ["planned", "계획된", "plan(계획)+ned", "plan"],
-                ["disclose", "폭로하다", "dis(반대)+close(닫다)", "close, enclose"],
-                ["speedy", "빠른, 신속한", "speed(속도)+y", "speed"],
-                ["randomly", "무작위로", "random(마구잡이)+ly", "random"],
-                ["separately", "별도로, 각자", "se(떨어져)+par(나누다)+ately", "separate"],
-                ["incomplete", "불완전한", "in(부정)+complete(완전한)", "complete"],
-                ["rapidly", "급속히", "rapid(빠른)+ly", "rapid"],
-                ["cease", "중단하다", "라틴어 cessare (물러나다)", "ceaseless"],
-                ["historic", "역사상 중요한", "histor(역사)+ic", "history"],
-                ["unity", "통합, 일치", "uni(하나)+ty", "unit, unite"],
-                ["unreliable", "믿을 수 없는", "un(부정)+rely(의존하다)+able", "rely"],
-                ["era", "시대, 시기", "라틴어 aera (기준점)", "error(어원다름)"],
-                ["organize", "조직하다", "organ(도구)+ize", "organization"],
-                ["completion", "완료", "com(완전히)+ple(채우다)+tion", "complete"]
+                ['fast', '빠른', '고대 영어 faest(단단히 고정된)에서 확장 -> 흔들림 없이 빠름', 'fasten(고정시키다)'],
+                ['exposure', '노출, 폭로', 'ex(밖으로) + pos(두다) + ure(명사): 밖으로 드러내 둠', 'expose(노출시키다), pose(자세를 취하다)'],
+                ['legal', '법률의, 합법인', 'leg(법) + al(형용사): 법에 관련된', 'illegal(불법적인), legislate(입법하다)'],
+                ['establishment', '설립, 확립', 'establish(설립하다) + ment(명사): 안정되게 세우는 것', 'establish(설립하다), stable(안정된)'],
+                ['cause', '야기하다, 원인', '라틴어 causa(이유, 동기)에서 유래', 'because(~때문에)'],
+                ['insignificant', '무의미한, 하찮은', 'in(부정) + sign(표시) + fic(만들다) + ant: 중요하다고 표시할 수 없는', 'significant(중요한), signify(의미하다)'],
+                ['amateur', '아마추어, 애호가', '라틴어 amator(사랑하는 사람)에서 유래: 취미로 하는 사람', 'amiable(상냥한)'],
+                ['credible', '신뢰할 수 있는', 'cred(믿다) + ible(할 수 있는): 믿을 수 있는', 'credit(신용), incredible(믿을 수 없는)'],
+                ['accomplishment', '성취, 업적', 'ac(~에) + complish(채우다) + ment: 완전히 채워 이룬 것', 'accomplish(성취하다)'],
+                ['treat', '다루다, 처리하다, 대접하다', '라틴어 tractare(끌다, 다루다)에서 유래', 'treatment(치료, 대우), treaty(조약)'],
+                ['misleading', '오도하는', 'mis(잘못) + lead(이끌다) + ing: 잘못된 방향으로 이끄는', 'mislead(오도하다), lead(이끌다)'],
+                ['unbelievable', '믿을 수 없는', 'un(부정) + believe(믿다) + able: 믿을 수 없는', 'believe(믿다), belief(믿음)'],
+                ['completely', '완전히, 전적으로', 'com(완전히) + plet(채우다) + ly: 완전히 채워진 상태로', 'complete(완전한)'],
+                ['total', '총 ~이 되다, 전체의', '라틴어 totus(전체의)에서 유래', 'totally(완전히)'],
+                ['worn-out', '지친, 진부한', 'wear(입다, 닳다)의 과거분사 worn + out(완전히): 닳고 닳은', 'wear(입다, 닳게 하다)'],
+                ['expertise', '전문 지식', 'expert(전문가) + ise(명사): 전문가가 가진 지식이나 기술', 'expert(전문가), experience(경험)'],
+                ['devotion', '헌신, 전념', 'de(완전히) + vot(맹세하다) + ion: 완전히 몸을 바치기로 맹세함', 'devote(바치다), vote(투표하다)'],
+                ['foundation', '설립, 토대', 'found(기초를 두다) + ation: 기초를 세우는 것', 'found(설립하다), fundamental(근본적인)'],
+                ['essential', '필수적인', 'ess(존재하다) + ential: 존재에 꼭 필요한', 'essence(본질)'],
+                ['connection', '연결, 결속', 'con(함께) + nect(묶다) + ion: 함께 묶인 상태', 'connect(연결하다)'],
+                ['dedication', '헌신, 전념', 'de(완전히) + dic(말하다) + ation: 신에게 바치겠다고 선언함', 'dedicate(바치다), dictate(지시하다)'],
+                ['achievement', '성취, 업적', 'a(~에) + chief(머리, 끝) + ment: 끝(목표)에 도달함', 'achieve(성취하다)'],
+                ['specialist', '전문가', 'special(특별한) + ist(사람): 특별한 분야를 다루는 사람', 'special(특별한), specific(구체적인)'],
+                ['trustworthy', '신뢰할 수 있는', 'trust(신뢰) + worthy(~할 가치가 있는): 믿을 만한 가치가 있는', 'trust(신뢰하다), worth(가치)'],
+                ['pursue', '추적하다, 추구하다', 'pur(앞으로) + sue(따르다): 계속 쫓아가다', 'pursuit(추구)'],
+                ['criminal', '범죄의, 범죄자', 'crim(범죄) + inal(형용사/명사): 범죄에 관련된 (사람)', 'crime(범죄)'],
+                ['perception', '지각, 인식', 'per(완전히) + cept(잡다) + ion: 마음으로 완전히 붙잡음', 'perceive(인식하다)'],
+                ['hide', '숨기다', '고대 영어 hydan(덮다, 감추다)에서 유래', 'hidden(숨겨진)'],
+                ['significant', '중대한', 'sign(표시) + fic(만들다) + ant: 중요하다고 표시할 만한', 'signify(의미하다), insignificant(사소한)'],
+                ['separation', '분리, 구분', 'se(떨어져) + par(준비하다) + ation: 따로 떼어놓음', 'separate(분리하다)'],
+                ['combination', '결합, 조합', 'com(함께) + bin(둘) + ation: 두 개 이상을 하나로 합침', 'combine(결합하다)'],
+                ['recognition', '인식, 인정', 're(다시) + cogn(알다) + ition: 보고 다시 알아차림', 'recognize(인식하다), cognition(인지)'],
+                ['planned', '계획된', 'plan(계획하다) + ned: 미리 계획이 세워진', 'plan(계획)'],
+                ['disclose', '드러내다, 폭로하다', 'dis(반대) + close(닫다): 닫힌 것을 열어서 보여주다', 'close(닫다), enclose(동봉하다)'],
+                ['speedy', '빠른, 신속한', 'speed(속도) + y(형용사): 속도가 빠른', 'speed(속도)'],
+                ['randomly', '무작위로, 임의로', 'random(무작위의) + ly: 규칙 없이', 'random(무작위의)'],
+                ['separately', '별도로, 각자', 'separate(분리된) + ly: 분리된 상태로', 'separate(분리하다)'],
+                ['incomplete', '불완전한', 'in(부정) + complete(완전한): 덜 채워진', 'complete(완전한)'],
+                ['rapidly', '빨리, 급속히', 'rapid(빠른) + ly: 낚아채듯 아주 빠르게', 'rapid(빠른)'],
+                ['cease', '중단하다, 그치다', '라틴어 cessare(물러나다, 멈추다)에서 유래', 'ceaseless(끊임없는)'],
+                ['historic', '역사상 중요한', 'history(역사) + ic(형용사): 역사에 남을 만큼 중요한', 'history(역사), historical(역사의)'],
+                ['unity', '통합, 일치', 'uni(하나) + ty(명사): 하나로 됨', 'unite(통합하다), unique(독특한)'],
+                ['unreliable', '믿을 수 없는', 'un(부정) + rely(의존하다) + able: 기대어 믿을 수 없는', 'rely(의존하다), reliable(믿을 수 있는)'],
+                ['era', '시대, 시기', '라틴어 aera(계산 항목) -> 연호 -> 시대로 확장', '에라(era)'],
+                ['organize', '조직하다, 구성하다', 'organ(기관, 조직) + ize(동사): 체계를 갖추다', 'organization(조직), organ(장기)'],
+                ['completion', '완료', 'com(완전히) + plet(채우다) + ion: 완전히 채우는 행위', 'complete(완료하다)']
             ],
             3: [
-                ["similar", "비슷한, 유사한", "simil(같은)+ar", "similarity, simulate"],
-                ["investigation", "조사, 연구", "in(안으로)+vestig(발자국)+ation", "investigate"],
-                ["take part in", "~에 참여하다", "take(취하다)+part(부분)+in", "participate"],
-                ["solution", "해결, 용해", "solu(풀다)+tion", "solve, absolute"],
-                ["unofficial", "비공식적인", "un(부정)+official(공식의)", "office, official"],
-                ["feature", "특징, 특색", "feat(만들다)+ure", "factory, defeat"],
-                ["distract", "주의를 산만하게 하다", "dis(멀리)+tract(끌다)", "attract, tractor"],
-                ["neglect", "무시하다", "neg(부정)+lect(선택하다)", "collect, select"],
-                ["distant", "먼, 떨어진", "dis(멀리)+st(서다)+ant", "distance, stand"],
-                ["profitable", "이익이 되는", "pro(앞으로)+fit(만들다)+able", "profit, benefit"],
-                ["include", "포함하다", "in(안으로)+clude(닫다)", "exclude, conclude"],
-                ["direction", "방향, 지시", "di(멀리)+rect(똑바른)+ion", "direct, correct"],
-                ["encouragement", "격려, 장려", "en(안으로)+courage(용기)+ment", "courage, core"],
-                ["alteration", "고침, 변경", "alter(다른)+ation", "alter, alternative"],
-                ["detailed", "상세한", "de(아래로)+tail(자르다)+ed", "detail, tailor"],
-                ["correct", "정정하다, 고치다", "cor(완전히)+rect(똑바른)", "direct, rectangle"],
-                ["vary", "다르다, 바꾸다", "var(다양한)+y", "various, variety"],
-                ["substance", "물질, 물체", "sub(아래에)+st(서다)+ance", "substantial, stand"],
-                ["exclude", "제외하다", "ex(밖으로)+clude(닫다)", "include"],
-                ["resolve", "결심하다, 해결하다", "re(강조)+solve(풀다)", "solve, solution"],
-                ["change", "바꾸다", "라틴어 cambiare (교환하다)", "exchange"],
-                ["pursuit", "추구, 추적", "pro(앞으로)+sec(따르다)+uit", "pursue, second"],
-                ["medicine", "약, 의학", "med(치료하다)+icine", "medical, remedy"],
-                ["concentration", "집중", "con(함께)+centr(중심)+ation", "center, concentrate"],
-                ["beneficial", "유익한", "bene(좋은)+fic(만들다)+ial", "benefit, factory"],
-                ["inspect", "조사하다", "in(안을)+spect(보다)", "spectator, prospect"],
-                ["variety", "변화, 다양성", "var(다양한)+iety", "vary, various"],
-                ["probably", "아마", "prob(증명하다)+ably", "prove, probable"],
-                ["revision", "개정, 수정", "re(다시)+vis(보다)+ion", "revise, vision"],
-                ["investigate", "조사하다", "in(안으로)+vestig(발자국)+ate", "investigation"],
-                ["amazement", "놀라움", "a(강조)+maze(미로)+ment", "amaze, maze"],
-                ["in detail", "자세히", "in(~안에) + detail(세부사항)", "detailed"],
-                ["expenditure", "소비, 지출", "ex(밖으로)+pend(매달다)+iture", "expend, depend"],
-                ["diversity", "다양성", "di(멀리)+vers(돌다)+ity", "diverse, reverse"],
-                ["astonish", "놀라게 하다", "ex(밖으로)+ton(천둥치다)+ish", "astonishing, stun"],
-                ["positive", "긍정적인", "pos(두다)+itive", "position, compose"],
-                ["amend", "개정하다", "a(밖으로)+mend(결함)", "mend"],
-                ["probability", "확률", "prob(증명하다)+ability", "probable"],
-                ["disregard", "무시하다", "dis(반대)+regard(주목하다)", "regard"],
-                ["amazing", "놀라운", "amaze(놀라게 하다)+ing", "amaze"],
-                ["property", "특성, 성질", "proper(자신의 것)+ty", "proper"]
+                ['similar', '비슷한, 유사한', 'simil(비슷한) + ar(형용사): 같은 모양을 한', 'similarity(유사성), assimilate(동화되다)'],
+                ['investigation', '조사, 연구', 'in(안으로) + vestig(발자국) + ation: 발자국을 따라 안으로 들어가다 -> 조사하다', 'investigate(조사하다)'],
+                ['take part in', '~에 참여하다', 'part(부분)를 차지하다(take) -> 참여하다', 'participate(참여하다)'],
+                ['solution', '해결, 용해', 'solv(풀다) + ution: 묶인 것을 풀어냄', 'solve(해결하다), dissolve(녹이다)'],
+                ['unofficial', '비공식적인', 'un(부정) + office(직무) + ial: 공적인 직무가 아닌', 'official(공식적인), office(사무실)'],
+                ['feature', '특징, 특색', 'feat(만들다) + ure(명사): 만들어진 모양이나 특징', 'factory(공장), defeat(패배시키다)'],
+                ['distract', '주의를 산만하게 하다', 'dis(멀리) + tract(끌다): 관심을 다른 곳으로 끌어당기다', 'attract(끌어들이다), extract(추출하다)'],
+                ['neglect', '무시하다, 게을리하다', 'neg(부정) + lect(모으다): 모아서 선택하지 않다 -> 방치하다', 'collect(모으다), select(선택하다)'],
+                ['distant', '먼, 떨어진', 'dis(멀리) + stant(서 있는): 멀리 떨어져 서 있는', 'distance(거리)'],
+                ['profitable', '이익이 되는', 'pro(앞으로) + fit(만들다) + able: 앞으로 이익을 만들어 낼 수 있는', 'profit(이익)'],
+                ['include', '포함하다', 'in(안으로) + clud(닫다): 안으로 넣고 닫다', 'exclude(제외하다), conclude(결론짓다)'],
+                ['direction', '방향, 지시', 'di(떨어져) + rect(똑바른) + ion: 곧게 이끄는 것', 'direct(직접의, 지휘하다), director(감독)'],
+                ['encouragement', '격려, 장려', 'en(만들다) + courage(용기) + ment: 용기를 불어넣어 줌', 'encourage(격려하다), courage(용기)'],
+                ['alteration', '고침, 변경', 'alter(다른) + ation(명사): 다른 상태로 만듦', 'alter(바꾸다), alternative(대안)'],
+                ['detailed', '상세한', 'de(완전히) + tail(자르다) + ed: 완전히 조각조각 잘라 세분화된', 'detail(세부사항), tailor(재단사)'],
+                ['correct', '정정하다, 올바른', 'cor(강조) + rect(똑바른): 완전히 똑바로 맞춤', 'direct(지시하다), erect(똑바로 선)'],
+                ['vary', '다르다, 바꾸다', 'vari(다양한) + y(동사): 여러 가지로 변하다', 'various(다양한), variety(다양성)'],
+                ['substance', '물질, 물체', 'sub(아래에) + stant(서 있다): 눈에 보이는 것 아래에 서 있는 본질', 'substantial(상당한)'],
+                ['exclude', '제외하다', 'ex(밖으로) + clud(닫다): 밖으로 밀어내고 닫다', 'include(포함하다), exclusive(배타적인)'],
+                ['resolve', '결심하다, 해결하다', 're(다시) + solv(풀다): 다시 단단히 묶인 마음을 풀다/결정하다', 'resolution(결의, 해결), solve(해결하다)'],
+                ['change', '바꾸다, 변경하다', '라틴어 cambire(교환하다)에서 유래', 'exchange(교환하다)'],
+                ['pursuit', '추구, 추적', 'pur(앞으로) + suit(따르다): 목표를 향해 쫓아감', 'pursue(추구하다)'],
+                ['medicine', '약, 의학', 'med(치료하다) + icine: 치료하는 물질', 'medical(의학의), remedy(치료)'],
+                ['concentration', '집중', 'con(함께) + centr(중심) + ation: 하나의 중심으로 모음', 'concentrate(집중하다), center(중심)'],
+                ['beneficial', '유익한, 이로운', 'bene(좋은) + fic(만들다) + ial: 좋은 것을 만들어 내는', 'benefit(이익), benevolent(자비로운)'],
+                ['inspect', '조사하다, 검사하다', 'in(안을) + spect(보다): 안을 자세히 들여다보다', 'aspect(측면), respect(존경하다)'],
+                ['variety', '변화, 다양성', 'vari(다양한) + ety(명사): 다양한 상태', 'vary(다르다), various(다양한)'],
+                ['probably', '아마, 대개는', 'prob(시험하다) + ably: 그럴듯하게, 증명할 수 있을 만큼', 'probable(유망한), prove(증명하다)'],
+                ['revision', '개정, 수정', 're(다시) + vis(보다) + ion: 다시 보고 고치는 것', 'revise(개정하다), vision(시야)'],
+                ['investigate', '조사하다', 'in(안으로) + vestig(발자국) + ate: 자취를 밟아 추적하다', 'investigation(조사)'],
+                ['amazement', '놀라움', 'a(강조) + maze(미로) + ment: 미로에 빠진 듯 몹시 놀람', 'amaze(놀라게 하다)'],
+                ['in detail', '자세히', 'in(~으로) + detail(세부사항): 세세하게', 'detail(세부)'],
+                ['expenditure', '소비, 지출', 'ex(밖으로) + pend(매달다, 지불하다) + iture: 밖으로 돈을 달아 내보냄', 'expend(소비하다), expensive(비싼)'],
+                ['diversity', '다양성', 'di(떨어져) + vers(돌다) + ity: 여러 방향으로 향함', 'diverse(다양한), reverse(뒤집다)'],
+                ['astonish', '깜짝 놀라게 하다', 'ex(밖으로) + ton(번개 치다) + ish: 번개 맞은 것처럼 놀라게 하다', 'astonishing(놀라운)'],
+                ['positive', '긍정적인', 'posit(놓다) + ive: 확실하게 놓여 있는 -> 명확한, 긍정적인', 'position(위치), deposit(예금하다)'],
+                ['amend', '개정하다', 'a(밖으로) + mend(결점): 결점을 밖으로 빼내다', 'amendment(개정)'],
+                ['probability', '확률, 있음 직함', 'prob(시험하다) + ability: 그럴듯한 가능성', 'probable(유망한), prove(증명하다)'],
+                ['disregard', '무시하다', 'dis(반대) + regard(보다, 존중하다): 주의 깊게 보지 않다', 'regard(~로 여기다)'],
+                ['amazing', '놀라운', 'a(강조) + maze(미로) + ing: 미로에 빠진 듯 놀라운', 'amaze(놀라게 하다)'],
+                ['property', '특성, 재산', 'proper(자신의 것) + ty: 자신만의 고유한 성질이나 물건', 'proper(적절한)'],
+                ['emotionally', '감정적으로', 'emotion(감정) + al(형용사) + ly(부사)', 'emotion(감정)']
             ],
             4: [
-                ["prevention", "방지, 예방", "pre(미리)+vent(오다)+ion", "prevent, invent"],
-                ["passionate", "열정적인", "pass(느끼다)+ion+ate", "passion, passive"],
-                ["permission", "허락, 승인", "per(완전히)+miss(보내다)+ion", "permit, mission"],
-                ["accent", "강조하다", "ac(쪽으로)+cent(노래하다)", "chant"],
-                ["prohibit", "금지하다", "pro(앞에)+hibit(두다)", "prohibition, exhibit"],
-                ["considerable", "상당한", "consider(고려하다)+able", "consider"],
-                ["affect", "영향을 주다", "af(~에)+fect(행하다)", "effect, factory"],
-                ["enthusiasm", "열정", "en(안에)+thu(신)+siasm", "enthusiastic"],
-                ["develop", "발달하다, 개발하다", "de(반대)+velop(싸다)", "envelope"],
-                ["entirely", "전적으로", "entire(전체의)+ly", "entire"],
-                ["emit", "배출하다", "e(밖으로)+mit(보내다)", "emission, submit"],
-                ["immediately", "바로, 즉시", "im(부정)+medi(중간)+ately", "immediate, medium"],
-                ["irregular", "불규칙한", "ir(부정)+regul(규칙)+ar", "regular, rule"],
-                ["determination", "결심, 결정", "de(완전히)+termin(끝내다)+ation", "determine, terminal"],
-                ["supportive", "지원하는", "sub(아래서)+port(나르다)+ive", "support, portable"],
-                ["necessary", "필요한", "ne(부정)+cess(가다)+ary", "necessity, access"],
-                ["highlight", "강조하다", "high(높은)+light(빛)", "light"],
-                ["participate", "참가하다", "part(부분)+cip(잡다)+ate", "part, accept"],
-                ["environmental", "환경의", "en(안에)+viron(돌다)+ment+al", "environment"],
-                ["functional", "기능의", "funct(수행하다)+ion+al", "function"],
-                ["insignificant", "사소한", "in(부정)+significant(중대한)", "significant"],
-                ["anxiety", "염려, 걱정", "anx(목조르다)+iety", "anxious, anger"],
-                ["regularly", "규칙적으로", "regular(규칙적인)+ly", "regular"],
-                ["activity", "활동, 활기", "act(행동하다)+ivity", "act, active"],
-                ["because of", "~때문에", "because(이유) + of", "because"],
-                ["progressive", "진보적인", "pro(앞으로)+gress(가다)+ive", "progress"],
-                ["modern", "현대의", "modo(방금)+ern", "modernize"],
-                ["instant", "즉각적인", "in(안에)+st(서다)+ant", "instance"],
-                ["prediction", "예측, 예보", "pre(미리)+dict(말하다)+ion", "predict, dictate"],
-                ["conserve", "보존하다", "con(함께)+serve(지키다)", "conservation, reserve"],
-                ["passive", "수동적인", "pass(고통받다)+ive", "passion"],
-                ["respectful", "존경하는", "re(다시)+spect(보다)+ful", "respect, inspect"],
-                ["tend", "~하는 경향이 있다", "tend(뻗다)", "tendency, extend"],
-                ["happen", "발생하다", "hap(운)+pen", "happy, perhaps"],
-                ["emphasis", "강조", "em(안에)+pha(보이다)+sis", "emphasize, phase"],
-                ["trend", "경향, 추세", "고대 영어 trendan (돌다)", "trendy"],
-                ["provide B for A", "A에게 B를 제공하다", "pro(앞으로)+vid(보다)", "provide, provision"],
-                ["partial", "부분적인", "part(부분)+ial", "part, apart"],
-                ["forecaster", "예측하는 사람", "fore(미리)+cast(던지다)+er", "forecast, broadcast"],
-                ["owing to", "~때문에", "owe(빚지다)+ing + to", "owe"],
-                ["maintenance", "유지, 관리", "main(손)+ten(잡다)+ance", "maintain, retain"],
-                ["conservation", "보존, 보호", "con(함께)+serv(지키다)+ation", "conserve"]
+                ['prevention', '방지, 예방', 'pre(미리) + vent(오다) + ion: 나쁜 일이 오기 전에 미리 막음', 'prevent(막다), event(사건)'],
+                ['passionate', '열정적인', 'pass(고통, 감정) + ion + ate: 감정이 강하게 일어나는', 'passion(열정), passive(수동적인)'],
+                ['permission', '허락, 승인', 'per(완전히) + miss(보내다) + ion: 통과하도록 완전히 보내줌', 'permit(허락하다), mission(임무)'],
+                ['accent', '강조하다, 악센트', 'ac(~에) + cent(노래하다): 노래하듯 소리를 높여 강조함', 'chant(성가)'],
+                ['prohibit', '금지하다', 'pro(앞에서) + hibit(가지다): 앞으로 나아가지 못하게 잡아두다', 'prohibition(금지), exhibit(전시하다)'],
+                ['considerable', '상당한', 'consider(고려하다) + able: 무시하지 않고 고려할 만큼 큰', 'consider(고려하다)'],
+                ['affect', '영향을 주다', 'af(~에) + fect(만들다): 어떤 것에 작용하여 변화를 만들다', 'effect(결과, 효과), factory(공장)'],
+                ['enthusiasm', '열정, 열광', 'en(안에) + thus(신) + iasm: 마음속에 신이 들어온 듯한 열기', 'enthusiastic(열광적인)'],
+                ['develop', '발달하다, 개발하다', 'de(반대) + velop(싸다): 싸인 것을 벗겨서 발전시키다', 'development(발달), envelope(봉투)'],
+                ['entirely', '전적으로, 완전히', 'entire(전체의) + ly: 손대지 않은 전체의 상태로', 'entire(전체의)'],
+                ['emit', '배출하다', 'e(밖으로) + mit(보내다): 밖으로 내보내다', 'emission(배출), submit(제출하다)'],
+                ['immediately', '바로, 즉시', 'im(부정) + medi(중간) + ately: 중간에 아무것도 없이 바로', 'immediate(즉각적인), medium(중간의)'],
+                ['irregular', '불규칙한', 'ir(부정) + regul(규칙) + ar: 규칙에 맞지 않는', 'regular(규칙적인), regulate(규제하다)'],
+                ['determination', '결심, 결정', 'de(완전히) + termin(끝내다) + ation: 마음속에서 한계를 완전히 끝맺음', 'determine(결정하다), terminal(끝의)'],
+                ['supportive', '지원하는', 'sup(아래에서) + port(나르다) + ive: 아래에서 떠받쳐 주는', 'support(지원하다), transport(운송하다)'],
+                ['necessary', '필요한', 'ne(부정) + cess(가다) + ary: 피해서 갈 수 없는 -> 필수적인', 'necessity(필수품), cease(멈추다)'],
+                ['highlight', '강조하다', 'high(높은) + light(빛): 밝은 빛을 비추어 눈에 띄게 하다', 'light(빛)'],
+                ['participate', '참가하다', 'part(부분) + cip(잡다) + ate: 한 부분을 차지하다', 'participation(참가), anticipate(예상하다)'],
+                ['environmental', '환경의', 'environ(둘러싸다) + ment + al: 주변을 둘러싸고 있는 것의', 'environment(환경)'],
+                ['functional', '기능의, 직무의', 'funct(수행하다) + ion + al: 역할을 수행하는', 'function(기능)'],
+                ['insignificant', '사소한', 'in(부정) + sign(표시) + fic(만들다) + ant: 중요하다고 표시할 수 없는', 'significant(중요한)'],
+                ['anxiety', '염려, 걱정', 'anxi(목을 조르다) + ety: 목이 조이듯 답답하고 걱정되는 상태', 'anxious(걱정하는), anger(분노)'],
+                ['regularly', '규칙적으로', 'regul(규칙) + ar + ly: 규칙에 맞게', 'regular(규칙적인)'],
+                ['activity', '활동', 'act(행동하다) + ivity: 활발하게 움직이는 상태', 'active(활동적인), act(행동)'],
+                ['because of', '~때문에', 'by cause of 가 변형된 형태', 'cause(원인)'],
+                ['progressive', '진보적인', 'pro(앞으로) + gress(가다) + ive: 앞으로 계속 나아가는', 'progress(진보), regress(퇴보하다)'],
+                ['modern', '현대의', 'mode(최근의 척도) + rn: 지금 현재 방식의', 'modernize(현대화하다)'],
+                ['instant', '즉각적인', 'in(가까이) + stant(서 있는): 바로 곁에 다가와 있는', 'instance(순간), distance(거리)'],
+                ['prediction', '예측, 예언', 'pre(미리) + dict(말하다) + ion: 미리 말하는 것', 'predict(예측하다), dictate(지시하다)'],
+                ['conserve', '보존하다', 'con(함께) + serv(지키다): 함께 안전하게 지키다', 'conservation(보존), reserve(예약하다)'],
+                ['passive', '수동적인', 'pass(고통, 겪다) + ive: 행동하지 않고 가만히 겪기만 하는', 'passion(열정)'],
+                ['respectful', '존경하는, 예의 바른', 're(다시) + spect(보다) + ful: 우러러 다시 볼 만큼 예의 바른', 'respect(존경), inspect(조사하다)'],
+                ['tend', '~하는 경향이 있다', 'tend(뻗다): 어떤 방향으로 마음이나 행동이 뻗어가다', 'tendency(경향), extend(연장하다)'],
+                ['happen', '발생하다', 'hap(운, 우연) + pen: 우연히 어떤 일이 일어나다', 'happy(행복한), mishap(불행)'],
+                ['emphasis', '강조', 'em(안으로) + pha(보여주다) + sis: 돋보이게 안으로 비추는 것', 'emphasize(강조하다), phantom(유령)'],
+                ['trend', '경향, 추세', '고대 영어 trendan(둥글게 돌다)에서 유래 -> 시대의 흐름', 'trendy(최신 유행의)'],
+                ['provide B for A', 'A에게 B를 제공하다', 'pro(앞으로) + vid(보다): 미리 앞을 보고 준비하여 주다', 'provision(공급)'],
+                ['partial', '부분적인, 불공평한', 'part(부분) + ial: 전체가 아닌 일부에만 치우친', 'part(부분), impartial(공평한)'],
+                ['forecaster', '예측하는 사람', 'fore(미리) + cast(던지다) + er: 날씨나 상황을 미리 던져보는 사람', 'forecast(예보하다)'],
+                ['owing to', '~때문에', 'owe(빚지다) + ing + to: ~에게 빚을 지고 있으므로', 'owe(빚지다)'],
+                ['maintenance', '유지, 관리', 'main(손) + ten(잡다) + ance: 손으로 계속 붙잡고 있음', 'maintain(유지하다), contain(포함하다)'],
+                ['conservation', '보존, 보호', 'con(함께) + serv(지키다) + ation: 함께 지키는 행위', 'conserve(보존하다)']
             ],
             5: [
-                ["common", "일반적인", "com(함께)+mon(의무)", "communicate"],
-                ["compensation", "보상, 배상", "com(완전히)+pens(매달다)+ation", "compensate"],
-                ["representative", "대표, 대표하는", "re(다시)+present(존재)+ative", "represent"],
-                ["therapy", "치료(법)", "그리스어 therapeia (치료)", "therapist"],
-                ["confused", "혼란스러워하는", "con(함께)+fus(붓다)+ed", "confuse, refuse"],
-                ["disappointment", "실망", "dis(반대)+appoint(약속)+ment", "disappoint"],
-                ["incident", "사건, 사고", "in(안에)+cid(떨어지다)+ent", "accident, coincide"],
-                ["comparison", "비교, 비유", "com(함께)+par(동등한)+ison", "compare, pair"],
-                ["alarming", "걱정스러운", "alarm(경보)+ing", "alarm"],
-                ["disappointed", "실망한", "disappoint(실망시키다)+ed", "disappoint"],
-                ["existence", "존재, 실재", "ex(밖으로)+ist(서다)+ence", "exist"],
-                ["arrangement", "정리, 합의", "ar(~에)+range(줄)+ment", "arrange, range"],
-                ["employ", "고용하다", "em(안으로)+ploy(접다)", "employee"],
-                ["gathering", "모임, 수집", "gather(모으다)+ing", "gather, together"],
-                ["undertake", "떠맡다", "under(아래로)+take(가져가다)", "take"],
-                ["attractive", "매력적인", "at(~로)+tract(끌다)+ive", "attract, tractor"],
-                ["communication", "의사소통", "com(함께)+muni(의무)+cation", "communicate"],
-                ["comparable", "비교할 만한", "compare(비교하다)+able", "compare"],
-                ["attraction", "끌림, 매력", "at(~로)+tract(끌다)+ion", "attract"],
-                ["apology", "사과", "apo(멀리)+log(말하다)+y", "apologize, logic"],
-                ["motive", "동기", "mot(움직이다)+ive", "motion, emotion"],
-                ["organization", "조직", "organ(도구)+ization", "organize, organ"],
-                ["adjustment", "조정, 조절", "ad(~에)+just(올바른)+ment", "adjust, justice"],
-                ["recommendation", "추천", "re(다시)+commend(맡기다)+ation", "recommend"],
-                ["punishment", "벌, 처벌", "punish(벌하다)+ment", "punish, penalty"],
-                ["description", "묘사, 설명", "de(아래로)+script(쓰다)+ion", "describe, script"],
-                ["chaos", "혼돈, 혼란", "그리스어 khaos (벌어진 틈)", "chaotic"],
-                ["conceal", "숨기다", "con(완전히)+ceal(숨기다)", "cell, hell(어원동일)"],
-                ["motivation", "동기 부여", "motiv(동기)+ation", "motive"],
-                ["reveal", "드러내다", "re(뒤로)+veal(베일)", "veil"],
-                ["mention", "언급하다", "ment(마음/생각)+ion", "mental, comment"],
-                ["observance", "준수", "ob(앞에)+serv(지키다)+ance", "observe, reserve"],
-                ["aim", "목적, 겨냥", "라틴어 aestimare (평가하다) 유래", "estimate"],
-                ["portray", "묘사하다", "pro(앞으로)+trahere(끌다)", "portrait"],
-                ["critical", "중대한, 비판적인", "crit(판단하다)+ical", "critic, hypocrite"],
-                ["assume", "가정하다", "as(~쪽으로)+sume(취하다)", "consume, presume"],
-                ["observation", "관찰", "ob(앞에)+serv(지키다/보다)+ation", "observe"],
-                ["depict", "묘사하다", "de(아래로)+pict(그리다)", "picture"],
-                ["generally", "일반적으로", "general(일반적인)+ly", "general, generate"],
-                ["satisfy", "만족시키다", "satis(충분한)+fy(만들다)", "satisfaction"],
-                ["accidental", "우연한", "ac(~에)+cid(떨어지다)+ental", "accident, incident"],
-                ["discourage", "단념시키다", "dis(반대)+courage(용기)", "courage, encourage"],
-                ["generalize", "일반화하다", "general(일반적인)+ize", "general"],
-                ["confusion", "혼동, 혼란", "con(함께)+fus(붓다)+ion", "confuse, refuse"],
-                ["supply", "공급", "sup(아래서)+ply(채우다)", "supplement, plenty"],
-                ["management", "관리, 경영", "man(손)+age(다루다)+ment", "manage, manual"],
-                ["exhibition", "전시", "ex(밖으로)+hibit(두다)+ion", "exhibit, prohibit"]
+                ['common', '일반적인, 평범한', 'com(함께) + mun(의무, 일): 모두가 함께 공유하는', 'communicate(의사소통하다)'],
+                ['compensation', '보상, 배상', 'com(함께) + pens(매달다) + ation: 저울에 동등하게 달아 갚아줌', 'compensate(보상하다), pension(연금)'],
+                ['representative', '대표, 대표하는', 're(다시) + present(제시하다) + ative: 대신하여 다시 나타내는 사람', 'represent(대표하다)'],
+                ['therapy', '치료(법)', '그리스어 therapeuein(시중들다, 치료하다)에서 유래', 'therapist(치료사)'],
+                ['confused', '혼란스러워하는', 'con(함께) + fus(붓다) + ed: 여러 개가 한데 부어져 뒤섞인', 'confuse(혼란시키다), refuse(거절하다)'],
+                ['disappointment', '실망', 'dis(반대) + appoint(임명하다, 약속하다) + ment: 기대했던 약속이 어긋남', 'disappoint(실망시키다)'],
+                ['incident', '사건, 사고', 'in(안으로) + cid(떨어지다) + ent: 삶 속에 툭 떨어져 발생한 일', 'accident(사고), coincide(동시에 일어나다)'],
+                ['comparison', '비교, 비유', 'com(함께) + par(같게 하다) + ison: 함께 놓고 같은지 견주어 봄', 'compare(비교하다)'],
+                ['alarming', '걱정스러운, 놀라운', 'alarm(경보) + ing: 경보를 울릴 만큼 깜짝 놀라는', 'alarm(경고하다)'],
+                ['disappointed', '실망한', 'dis(반대) + appoint(약속하다) + ed: 기대가 빗나가 낙담한', 'disappoint(실망시키다)'],
+                ['existence', '존재, 실재', 'ex(밖으로) + sist(서 있다) + ence: 세상 밖으로 나와 서 있음', 'exist(존재하다), insist(주장하다)'],
+                ['arrangement', '정리, 합의', 'ar(~에) + range(줄짓다) + ment: 가지런히 줄을 맞추는 것', 'arrange(배열하다), range(범위)'],
+                ['employ', '고용하다', 'em(안으로) + ploy(접다): 일에 끌어들여 얽히게 하다', 'employee(종업원), imply(암시하다)'],
+                ['gathering', '모임, 수집', 'gather(모으다) + ing: 모이는 행위나 그 무리', 'gather(모으다)'],
+                ['undertake', '떠맡다', 'under(아래로) + take(취하다): 짐을 내 어깨 아래로 지다', 'take(잡다)'],
+                ['attractive', '매력적인', 'at(~로) + tract(끌다) + ive: 마음을 자기 쪽으로 끌어당기는', 'attract(끌다), extract(추출하다)'],
+                ['communication', '의사소통', 'com(함께) + mun(공유하다) + ication: 생각이나 정보를 함께 나누는 것', 'communicate(소통하다)'],
+                ['comparable', '비교할 만한', 'compare(비교하다) + able: 견주어 볼 수 있을 정도로 비슷한', 'compare(비교하다)'],
+                ['attraction', '끌림, 매력, 명소', 'at(~로) + tract(끌다) + ion: 사람을 끌어당기는 힘이나 장소', 'attract(끌다)'],
+                ['apology', '사과', 'apo(멀리) + log(말하다) + y: 비난을 피하기 위해 해명하는 말', 'apologize(사과하다), logic(논리)'],
+                ['motive', '동기', 'mot(움직이다) + ive: 사람을 움직이게 만드는 원동력', 'motivate(동기를 부여하다), motion(움직임)'],
+                ['organization', '조직, 구성', 'organ(기관) + ization: 체계적인 기관으로 만드는 것', 'organize(조직하다), organ(장기)'],
+                ['adjustment', '조정, 조절', 'ad(~에) + just(올바른) + ment: 딱 맞게 고치는 것', 'adjust(조절하다), just(공정한)'],
+                ['recommendation', '추천, 권고', 're(강조) + commend(맡기다) + ation: 믿고 맡길 만하다고 말해주는 것', 'recommend(추천하다)'],
+                ['punishment', '벌, 처벌', 'pun(벌주다) + ish + ment: 잘못에 대해 대가를 치르게 함', 'punish(처벌하다), penalty(형벌)'],
+                ['description', '묘사, 설명', 'de(아래로) + scrib(쓰다) + ion: 본 것을 그대로 적어내려감', 'describe(묘사하다), prescribe(처방하다)'],
+                ['chaos', '혼돈, 혼란', '그리스어 khaos(텅 빈 공간, 틈)에서 유래 -> 무질서', 'chaotic(혼란스러운)'],
+                ['conceal', '숨기다', 'con(함께, 완전히) + ceal(숨기다): 완전히 덮어서 가리다', 'cell(세포, 작은 방)'],
+                ['motivation', '동기 부여', 'mot(움직이다) + ivation: 움직이고 싶은 마음을 줌', 'motivate(동기를 주다)'],
+                ['reveal', '드러내다, 누설하다', 're(반대) + veal(베일): 덮고 있던 베일을 벗기다', 'veil(베일)'],
+                ['mention', '언급하다', 'ment(마음, 생각) + ion: 마음속에 있는 것을 밖으로 말하다', 'mental(정신의)'],
+                ['observance', '준수', 'ob(~에 맞게) + serv(지키다) + ance: 규칙에 맞게 잘 지킴', 'observe(관찰하다, 준수하다)'],
+                ['aim', '목적, 목표', '고대 프랑스어 aesmer(평가하다, 겨냥하다)에서 유래', 'aimless(목적 없는)'],
+                ['portray', '묘사하다', 'por(앞으로) + tray(끌다): 어떤 모습을 앞으로 끌어내어 보여주다', 'portrait(초상화), trait(특징)'],
+                ['critical', '중대한, 비판적인', 'crit(판단하다) + ical: 신중하게 판단해야 하는', 'critic(비평가), crisis(위기)'],
+                ['assume', '가정하다', 'as(~로) + sume(취하다): (사실이라고) 마음속으로 취하다', 'assumption(가정), consume(소비하다)'],
+                ['observation', '관찰, 주목', 'ob(~를 향해) + serv(지키다, 보다) + ation: 계속해서 주의 깊게 보는 것', 'observe(관찰하다)'],
+                ['depict', '묘사하다', 'de(아래로) + pict(그리다): 그림을 그리듯 상세히 설명하다', 'picture(그림)'],
+                ['generally', '일반적으로', 'gener(종족, 발생) + al + ly: 같은 무리(종족)에 두루 해당하게', 'general(일반적인), generate(발생시키다)'],
+                ['satisfy', '만족시키다', 'satis(충분한) + fy(만들다): 충분하게 만들어 주다', 'satisfaction(만족)'],
+                ['accidental', '우연한', 'ac(~에) + cid(떨어지다) + ental: 예측 없이 갑자기 떨어진', 'accident(사고), incident(사건)'],
+                ['discourage', '단념시키다', 'dis(반대) + courage(용기): 용기를 빼앗다', 'encourage(격려하다), courage(용기)'],
+                ['generalize', '일반화하다', 'gener(종족, 발생) + al + ize: 두루 적용되게 만들다', 'general(일반적인)'],
+                ['confusion', '혼동, 혼란', 'con(함께) + fus(붓다) + ion: 여러 개가 한데 부어져 섞임', 'confuse(혼란시키다)'],
+                ['supply', '공급하다, 공급', 'sup(아래에서) + ply(채우다): 모자란 것을 밑에서부터 채워주다', 'supplement(보충물), complete(완전한)'],
+                ['management', '관리, 경영', 'man(손) + age + ment: 손으로 직접 다루고 다스리는 것', 'manage(관리하다), manual(수동의)'],
+                ['exhibition', '전시(회)', 'ex(밖으로) + hibit(가지다) + ion: 가지고 있는 것을 밖으로 꺼내 보여줌', 'exhibit(전시하다), prohibit(금지하다)']
             ],
             6: [
-                ["major", "주요한", "라틴어 major (더 큰)", "majority, mayor"],
-                ["properly", "적절히", "proper(적절한)+ly", "proper, property"],
-                ["notion", "관념, 생각", "not(알다)+ion", "notice, notify"],
-                ["chemistry", "화학", "chemist(화학자)+ry", "chemical, alchemy"],
-                ["preserve", "보존하다", "pre(미리)+serve(지키다)", "preservation, reserve"],
-                ["value", "가치", "val(가치있다)+ue", "valuable, evaluate"],
-                ["deplete", "고갈시키다", "de(반대)+ple(채우다)+te", "complete, plenty"],
-                ["poisoning", "중독", "poison(독)+ing", "poison"],
-                ["conclusion", "결론", "con(완전히)+clus(닫다)+ion", "conclude, include"],
-                ["remove", "제거하다", "re(뒤로)+move(움직이다)", "move, motion"],
-                ["invaluable", "매우 귀중한", "in(강조)+valuable(귀중한)", "value"],
-                ["standardize", "표준화하다", "standard(표준)+ize", "stand"],
-                ["efficiently", "효율적으로", "ef(밖으로)+fic(만들다)+iently", "effect, factory"],
-                ["discussion", "토론", "dis(멀리)+cuss(흔들다)+ion", "discuss, percussion"],
-                ["replacement", "대체, 교체", "re(다시)+place(장소)+ment", "replace, place"],
-                ["supplementary", "보충하는", "sup(아래서)+ple(채우다)+mentary", "supply"],
-                ["ordinary", "평범한", "ordin(순서)+ary", "order, extraordinary"],
-                ["infancy", "유아기", "in(부정)+fan(말하다)+cy", "infant, preface"],
-                ["inefficient", "비효율적인", "in(부정)+efficient(효율적인)", "efficient"],
-                ["responsive", "즉각 반응하는", "re(뒤로)+spons(약속하다)+ive", "response, sponsor"],
-                ["well-being", "복지", "well(잘) + being(존재)", "be"],
-                ["try", "시도하다", "고대 프랑스어 trier (고르다)", "trial"],
-                ["exception", "예외", "ex(밖으로)+cept(잡다)+ion", "except, accept"],
-                ["judge", "판사, 판단하다", "jud(법)+dic(말하다)", "judgment, prejudice"],
-                ["strive", "분투하다", "고대 프랑스어 estriver (싸우다)", "strife"],
-                ["invent", "발명하다", "in(안으로)+vent(오다)", "invention, prevent"],
-                ["elimination", "제거", "e(밖으로)+limin(문지방)+ation", "eliminate, limit"],
-                ["essence", "본질, 핵심", "esse(존재하다)+ence", "essential, absent"],
-                ["response", "반응", "re(뒤로)+spons(약속하다)", "respond, sponsor"],
-                ["consumption", "소비", "con(완전히)+sumpt(취하다)+ion", "consume, assume"],
-                ["exhaust", "다 써 버리다", "ex(밖으로)+haust(끌어내다)", "exhaustion"],
-                ["valueless", "가치가 없는", "value(가치)+less(없는)", "value"],
-                ["consumer", "소비자", "consume(소비하다)+er", "consume"],
-                ["produce", "생산하다", "pro(앞으로)+duce(이끌다)", "product, reduce"],
-                ["indication", "표시", "in(안에)+dic(말하다)+ation", "indicate, dictate"],
-                ["poisonous", "독성의", "poison(독)+ous", "poison"],
-                ["complaint", "불평", "com(강조)+plaint(슬퍼하다)", "complain"],
-                ["advertisement", "광고", "ad(~로)+vert(돌리다)+ise+ment", "advertise, reverse"],
-                ["efficiency", "효율", "ef(밖으로)+fic(만들다)+iency", "efficient, effect"],
-                ["normal", "표준적인", "norm(규범)+al", "enormous"],
-                ["replace A with B", "A를 B로 대체하다", "re(다시)+place(장소)", "replace"],
-                ["categorize", "범주화하다", "category(범주)+ize", "category"],
-                ["aware", "알고 있는", "a(~로)+ware(조심하는)", "beware, wary"],
-                ["stimulate", "자극하다", "stimul(찌르다)+ate", "stimulus, sting"],
-                ["location", "위치", "loc(장소)+ation", "locate, local"],
-                ["complement", "보완하다", "com(완전히)+ple(채우다)+ment", "complete, plenty"]
+                ['major', '주요한, 전공', '라틴어 major(더 큰)에서 유래', 'majority(대다수), mayor(시장)'],
+                ['properly', '적절히, 제대로', 'proper(자신의 것, 적절한) + ly: 자기 자리에 알맞게', 'proper(적절한), property(재산)'],
+                ['notion', '관념, 생각', 'not(알다) + ion(명사): 머릿속으로 알고 있는 개념', 'note(메모, 주목하다), notice(알아차리다)'],
+                ['chemistry', '화학', '고대 이집트어 khemeia(연금술)에서 유래', 'chemical(화학의)'],
+                ['preserve', '보존하다, 유지하다', 'pre(미리) + serv(지키다): 상하기 전에 미리 지키다', 'preservation(보존), reserve(예약하다)'],
+                ['value', '가치', 'val(가치 있다) + ue: 값어치가 있는 것', 'valuable(귀중한), evaluate(평가하다)'],
+                ['deplete', '다 써 버리다, 고갈시키다', 'de(반대) + plet(채우다): 채워진 것을 다 비워내다', 'complete(완전한), plenty(풍부함)'],
+                ['poisoning', '중독', 'poison(독) + ing: 독에 감염되는 것', 'poison(독), poisonous(독성이 있는)'],
+                ['conclusion', '결론', 'con(완전히) + clus(닫다) + ion: 완전히 끝을 맺고 닫음', 'conclude(결론짓다), include(포함하다)'],
+                ['remove', '제거하다', 're(뒤로) + move(움직이다): 있던 자리에서 뒤로 치우다', 'move(움직이다)'],
+                ['invaluable', '매우 귀중한', 'in(강조) + value(가치) + able: 가치를 매길 수 없을 정도로 귀한', 'valuable(귀중한)'],
+                ['standardize', '표준화하다', 'standard(표준) + ize(동사): 기준에 맞추다', 'standard(기준)'],
+                ['efficiently', '효율적으로', 'ef(밖으로) + fic(만들다) + iently: 결과를 밖으로 잘 만들어내는', 'efficient(효율적인), effect(효과)'],
+                ['discussion', '토론, 논의', 'dis(멀리) + cuss(치다) + ion: 이리저리 치고받으며 의견을 나눔', 'discuss(토론하다), percussion(타악기)'],
+                ['replacement', '대체, 교체', 're(다시) + place(두다) + ment: 제자리에 다시 갖다 놓음', 'replace(대체하다)'],
+                ['supplementary', '보충하는, 추가의', 'sup(아래에서) + plet(채우다) + ary: 부족한 것을 아래부터 채우는', 'supplement(보충물), complete(완전한)'],
+                ['ordinary', '평범한, 보통의', 'ordin(순서) + ary: 일반적인 순서나 배열에 따르는', 'order(순서, 명령)'],
+                ['infancy', '유아기', 'in(부정) + fan(말하다) + cy: 아직 말을 못하는 시기', 'infant(유아)'],
+                ['inefficient', '비효율적인', 'in(부정) + efficient(효율적인): 성과를 제대로 내지 못하는', 'efficient(효율적인)'],
+                ['responsive', '즉각 반응하는', 're(다시) + spons(약속하다) + ive: 자극에 다시 응답하는', 'respond(반응하다), sponsor(후원자)'],
+                ['well-being', '복지, 안녕', 'well(잘) + being(존재): 잘 존재하는 상태 -> 행복', 'be(존재하다)'],
+                ['try', '시도하다, 노력하다', '고대 프랑스어 trier(골라내다, 시험하다)에서 유래', 'trial(시도, 재판)'],
+                ['exception', '예외, 제외', 'ex(밖으로) + cept(잡다) + ion: 일반적인 규칙 밖으로 빼놓음', 'except(~을 제외하고), accept(받아들이다)'],
+                ['judge', '판사, 판단하다', 'jud(법) + dic(말하다): 법에 따라 말하다', 'judgment(판단), prejudice(편견)'],
+                ['strive', '분투하다, 노력하다', '고대 프랑스어 estriver(싸우다)에서 유래', 'strife(투쟁)'],
+                ['invent', '발명하다', 'in(안으로) + vent(오다): 마음에 없던 생각이 떠오르다', 'invention(발명), prevent(예방하다)'],
+                ['elimination', '제거, 삭제', 'e(밖으로) + limin(문지방) + ation: 문지방 밖으로 쫓아냄', 'eliminate(제거하다), limit(제한)'],
+                ['essence', '본질, 핵심', 'ess(존재하다) + ence: 사물이 존재하는 근본적인 이유', 'essential(필수적인), absent(결석한)'],
+                ['response', '반응, 대답', 're(다시) + spons(약속하다): 받은 것에 다시 답함', 'respond(반응하다)'],
+                ['consumption', '소비', 'con(완전히) + sume(취하다) + ption: 완전히 가져다 다 써버림', 'consume(소비하다), assume(가정하다)'],
+                ['exhaust', '다 써 버리다, 기진맥진하게 하다', 'ex(밖으로) + haust(끌어내다): 안의 것을 밖으로 다 퍼내다', 'exhaustion(고갈)'],
+                ['valueless', '가치가 없는', 'value(가치) + less(~이 없는): 값어치가 없는', 'value(가치)'],
+                ['consumer', '소비자', 'consume(소비하다) + er(사람): 다 써버리는 사람', 'consume(소비하다)'],
+                ['produce', '생산하다', 'pro(앞으로) + duct(이끌다): 결과를 앞으로 끌어내다', 'product(제품), introduce(소개하다)'],
+                ['indication', '표시, 징후', 'in(안으로) + dic(말하다) + ation: 의미를 내비치어 보여줌', 'indicate(나타내다), dictate(지시하다)'],
+                ['poisonous', '독성의', 'poison(독) + ous(형용사): 독을 가진', 'poison(독)'],
+                ['complaint', '불평, 고소', 'com(강조) + plaint(치다, 한탄하다): 가슴을 치며 억울해함', 'complain(불평하다)'],
+                ['advertisement', '광고', 'ad(~로) + vert(돌리다) + isement: 사람들의 시선을 돌리게 하는 것', 'advertise(광고하다), convert(전환하다)'],
+                ['efficiency', '효율, 능률', 'ef(밖으로) + fic(만들다) + iency: 결과를 밖으로 잘 내는 능력', 'efficient(효율적인)'],
+                ['normal', '표준적인, 정상의', 'norm(목수의 자, 기준) + al: 기준에 맞는', 'enormous(거대한), norm(규범)'],
+                ['replace A with B', 'A를 B로 대체하다', 're(다시) + place(두다): A가 있던 자리에 B를 다시 두다', 'replace(대체하다)'],
+                ['categorize', '범주화하다', 'category(범주) + ize: 종류별로 묶다', 'category(범주)'],
+                ['aware', '알고 있는', '고대 영어 gewær(지켜보는)에서 유래: 주의 깊게 살펴서 아는', 'awareness(인식)'],
+                ['stimulate', '자극하다', 'stimul(찌르다) + ate: 막대기로 찔러서 움직이게 하다', 'stimulation(자극), instinct(본능)'],
+                ['location', '위치', 'loc(장소) + ation: 장소가 정해진 곳', 'locate(위치시키다), local(지역의)'],
+                ['complement', '보완(물), 보완하다', 'com(완전히) + ple(채우다) + ment: 모자란 것을 완전히 채워 줌', 'complete(완전한), plenty(풍부함)']
             ],
             7: [
-                ["donation", "기부", "don(주다)+ation", "donate, pardon"],
-                ["applicant", "지원자", "ap(~로)+plic(접다)+ant", "apply, complicate"],
-                ["get accustomed to", "~에 익숙해지다", "ac(~에)+custom(관습)+ed", "custom"],
-                ["previously", "이전에", "pre(미리)+vi(길)+ously", "previous, trivial"],
-                ["publication", "출판, 발표", "public(공공의)+ation", "public, publish"],
-                ["employer", "고용주", "employ(고용하다)+er", "employ, employee"],
-                ["emergence", "출현", "e(밖으로)+merg(빠지다)+ence", "emerge, merge"],
-                ["elementary", "초보의", "element(요소)+ary", "element"],
-                ["appointment", "약속, 지명", "ap(~로)+point(점찍다)+ment", "appoint, point"],
-                ["educate", "교육하다", "e(밖으로)+duc(이끌다)+ate", "education, produce"],
-                ["advent", "도래", "ad(~로)+vent(오다)", "adventure, prevent"],
-                ["mix", "섞다", "라틴어 miscere (섞다)", "mixture, miscellaneous"],
-                ["outstanding", "뛰어난", "out(밖으로)+stand(서다)+ing", "stand"],
-                ["tremendous", "엄청난", "trem(떨다)+endous", "tremble"],
-                ["on average", "평균적으로", "average (평균)", "average"],
-                ["perceive", "감지하다", "per(완전히)+ceive(잡다)", "perception, receive"],
-                ["definite", "명확한", "de(아래로)+fin(끝)+ite", "define, finish"],
-                ["donor", "기부자", "don(주다)+or", "donate"],
-                ["alternate", "번갈아 하다", "alter(다른)+nate", "alter, alternative"],
-                ["definition", "정의", "de(아래로)+fin(끝)+ition", "define, final"],
-                ["vastly", "대단히", "vast(거대한)+ly", "vast"],
-                ["financial", "재정의", "fin(끝/돈)+ancial", "finance, final"],
-                ["employee", "종업원", "employ(고용하다)+ee(받는사람)", "employ"],
-                ["give up", "포기하다", "give(주다) + up(위로/완전히)", "give"],
-                ["extraordinary", "비범한", "extra(넘어)+ordinary(평범한)", "ordinary"],
-                ["subsequent", "차후의", "sub(가까이)+sequ(따르다)+ent", "sequence, consequence"],
-                ["scarce", "부족한", "라틴어 excerptus (골라낸 -> 적은)", "scarcely"],
-                ["credible", "믿을 수 있는", "cred(믿다)+ible", "credit, incredible"],
-                ["detective", "탐정", "de(반대)+tect(덮다)+ive", "detect, protect"],
-                ["work out", "이해하다, 운동하다", "work + out(완전히)", "work"],
-                ["value", "가치", "val(가치있다)+ue", "valuable"],
-                ["rarely", "드물게", "rare(드문)+ly", "rare"],
-                ["nominate", "지명하다", "nomin(이름)+ate", "name, nominal"],
-                ["employment", "고용", "employ(고용하다)+ment", "employ"],
-                ["rational", "합리적인", "rat(계산하다)+ional", "rate, reason"],
-                ["enormously", "엄청나게", "e(밖으로)+norm(규범)+ously", "enormous, normal"],
-                ["unreasonable", "불합리한", "un(부정)+reason(이성)+able", "reason"],
-                ["designate", "지정하다", "de(아래로)+sign(표시)+ate", "sign, signature"],
-                ["firmly", "단호하게", "firm(확고한)+ly", "firm, confirm"],
-                ["investment", "투자", "in(안으로)+vest(옷입히다)+ment", "invest, vest"],
-                ["independent", "독립의", "in(부정)+dependent(의존적인)", "depend"],
-                ["occasionally", "때때로", "oc(에)+cas(떨어지다)+ionally", "occasion, accident"],
-                ["fatal", "치명적인", "fat(운명)+al", "fate"],
-                ["solid", "단단한", "sol(하나/전체)+id", "consolidate, soldier"],
-                ["unbelievable", "믿을 수 없는", "un+believe+able", "believe"],
-                ["appear", "나타나다", "ap(로)+pear(보이다)", "apparent, transparent"],
-                ["occasional", "때때로의", "oc(에)+cas(떨어지다)+ional", "occasion"]
+                ['donation', '기부', 'don(주다) + ation: 대가 없이 거저 주는 것', 'donate(기부하다), pardon(용서하다)'],
+                ['applicant', '지원자, 신청자', 'ap(~에) + plic(접다) + ant: 문서를 접어서 제출하는 사람', 'apply(지원하다), complicate(복잡하게 하다)'],
+                ['get accustomed to', '~에 익숙해지다', 'ac(~에) + custom(관습) + ed: 관습에 맞추어지다', 'custom(관습), accustom(익숙하게 하다)'],
+                ['previously', '전에, 사전에', 'pre(미리) + vi(길) + ously: 시간이나 길의 앞서서', 'previous(이전의)'],
+                ['publication', '출판(물)', 'public(공공의) + ation: 대중에게 공개하는 것', 'publish(출판하다), public(공공의)'],
+                ['employer', '고용주', 'employ(고용하다) + er(사람): 사람을 쓰는 사람', 'employ(고용하다), employee(직원)'],
+                ['emergence', '출현, 발생', 'e(밖으로) + merg(잠기다) + ence: 잠겨있던 것이 밖으로 나타남', 'emerge(나타나다), emergency(비상사태)'],
+                ['elementary', '초보의, 초급의', 'element(요소, 기본) + ary: 가장 기본이 되는', 'element(요소)'],
+                ['appointment', '약속, 지명', 'ap(~에) + point(찌르다, 점찍다) + ment: 특정 시간/사람을 콕 집어 정함', 'appoint(임명하다), point(점)'],
+                ['educate', '교육하다', 'e(밖으로) + duc(이끌다) + ate: 잠재력을 밖으로 이끌어내다', 'education(교육), produce(생산하다)'],
+                ['advent', '도래, 출현', 'ad(~에) + vent(오다): 다가오는 것', 'adventure(모험), prevent(예방하다)'],
+                ['mix', '섞다, 혼합하다', '라틴어 miscere(섞다)에서 유래', 'mixture(혼합물)'],
+                ['outstanding', '뛰어난, 두드러진', 'out(밖으로) + stand(서다) + ing: 무리 밖으로 튀어나와 서 있는', 'stand(서다)'],
+                ['tremendous', '엄청난, 거대한', 'trem(떨다) + endous: 떨릴 정도로 거대한', 'tremble(떨다)'],
+                ['on average', '평균적으로', 'on(~에) + average(평균): 평균치에 있어서', 'average(평균)'],
+                ['perceive', '감지하다, 인지하다', 'per(완전히) + ceive(잡다): 마음으로 완전히 붙잡아 알다', 'perception(인식), receive(받다)'],
+                ['definite', '한정된, 명확한', 'de(완전히) + fin(끝) + ite: 한계를 완전히 지어 명확한', 'define(정의하다), finish(끝내다)'],
+                ['donor', '기부자, 기증자', 'don(주다) + or(사람): 거저 주는 사람', 'donate(기부하다)'],
+                ['alternate', '번갈아 나오는', 'alter(다른) + nate: 이쪽 저쪽 다른 것으로 바뀌는', 'alternative(대안), alter(바꾸다)'],
+                ['definition', '정의, 규정', 'de(완전히) + fin(끝) + ition: 의미의 한계를 명확히 끝맺음', 'define(정의하다)'],
+                ['vastly', '대단히, 엄청나게', 'vast(광대한) + ly: 아주 넓고 크게', 'vast(거대한)'],
+                ['financial', '재정의, 금융상의', 'fin(끝내다, 돈) + ancial: (빚을) 끝내기 위한 돈과 관련된', 'finance(재정), finish(끝내다)'],
+                ['employee', '고용된 사람, 종업원', 'employ(고용하다) + ee(당하는 사람): 고용을 당한 사람', 'employ(고용하다), employer(고용주)'],
+                ['give up', '포기하다', 'give(주다) + up(완전히): 가지고 있던 것을 다 내어주다', 'give(주다)'],
+                ['extraordinary', '비범한, 특별한', 'extra(밖의) + ordinary(평범한): 평범함을 벗어난', 'ordinary(평범한)'],
+                ['subsequent', '그 다음의, 차후의', 'sub(아래에) + sequ(따르다) + ent: 뒤를 이어서 따라오는', 'sequence(순서), consequence(결과)'],
+                ['scarce', '부족한, 드문', '라틴어 excerptus(골라낸)에서 유래 -> 얼마 안 남은', 'scarcely(거의 ~않다)'],
+                ['credible', '믿을 수 있는', 'cred(믿다) + ible(할 수 있는): 신용할 수 있는', 'credit(신용), incredible(믿을 수 없는)'],
+                ['detective', '탐정, 형사', 'de(반대) + tect(덮다) + ive: 덮인 사실을 벗겨내는 사람', 'detect(발견하다), protect(보호하다)'],
+                ['work out', '~을 이해하다, 운동하다', 'work(일하다) + out(끝까지): 끝까지 해서 결과를 내다', 'work(일하다)'],
+                ['value', '가치', 'val(가치 있다) + ue: 값어치', 'valuable(귀중한), evaluate(평가하다)'],
+                ['rarely', '드물게, 좀처럼 ~않는', 'rare(드문) + ly: 흔치 않게', 'rare(드문)'],
+                ['nominate', '지명하다', 'nomin(이름) + ate: 이름을 불러 지명하다', 'name(이름), nominal(이름뿐인)'],
+                ['employment', '고용', 'employ(고용하다) + ment: 사람을 쓰는 일', 'employ(고용하다)'],
+                ['rational', '합리적인, 이성적인', 'rat(계산하다) + ional: 이치에 맞게 계산하는', 'rate(비율), reason(이유)'],
+                ['enormously', '막대하게', 'e(밖으로) + norm(기준) + ously: 정상적인 기준을 넘어설 정도로', 'enormous(거대한), norm(규범)'],
+                ['unreasonable', '불합리한, 부당한', 'un(부정) + reason(이성) + able: 이치에 맞지 않는', 'reason(이성), reasonable(합리적인)'],
+                ['designate', '지명하다, 지정하다', 'de(아래로) + sign(표시) + ate: 확실하게 표시해 두다', 'sign(표시)'],
+                ['firmly', '단호하게, 확고하게', 'firm(단단한) + ly: 흔들림 없이 굳게', 'firm(확고한, 회사)'],
+                ['investment', '투자', 'in(안으로) + vest(옷을 입히다) + ment: 돈에 옷을 입혀(안전하게) 들여놓음', 'invest(투자하다), vest(조끼)'],
+                ['independent', '독립의, 자립의', 'in(부정) + de(아래로) + pend(매달리다) + ent: 남의 아래에 매달리지 않는', 'depend(의존하다), depend(매달리다)'],
+                ['occasionally', '때때로, 가끔', 'ob(~에) + cas(떨어지다) + ionally: 가끔 어떤 일이 떨어져 일어나는', 'occasion(경우, 행사), accident(사고)'],
+                ['fatal', '치명적인', 'fat(운명) + al: 죽을 운명에 처한', 'fate(운명)'],
+                ['solid', '단단한, 고체의', '라틴어 solidus(단단한)에서 유래', 'consolidate(강화하다)'],
+                ['unbelievable', '믿을 수 없는', 'un(부정) + believe(믿다) + able: 진실이라고 믿기 힘든', 'believe(믿다)'],
+                ['appear', '나타나다', 'ap(~로) + pear(보이다): 눈앞에 보이게 되다', 'appearance(외모, 출현), transparent(투명한)'],
+                ['occasional', '때때로의', 'ob(~에) + cas(떨어지다) + ional: 어쩌다 일어나는', 'occasion(경우), casualty(사상자)']
             ],
             8: [
-                ["scores of", "수십의, 많은", "score(20) + s + of", "score"],
-                ["economy", "경제", "eco(집)+nomy(관리)", "economic, ecology"],
-                ["belongings", "소유물", "belong(~에 속하다)+ings", "belong, long"],
-                ["precision", "정확성", "pre(미리)+cis(자르다)+ion", "precise, decide"],
-                ["journalism", "언론계", "journ(하루)+al+ism", "journal, journey"],
-                ["precisely", "정확하게", "precise(정확한)+ly", "precision"],
-                ["operate", "수술하다, 운영하다", "oper(일)+ate", "operation, cooperate"],
-                ["inaccurate", "부정확한", "in(부정)+accurate(정확한)", "accurate, cure"],
-                ["reverse", "반대의, 뒤집다", "re(뒤로)+vers(돌리다)+e", "verse, universe"],
-                ["demonstration", "시범, 시위", "de(완전히)+monstr(보여주다)+ation", "demonstrate, monster"],
-                ["estimation", "판단, 평가", "estim(평가하다)+ation", "estimate, esteem"],
-                ["trendy", "최신 유행의", "trend(경향)+y", "trend"],
-                ["documentary", "다큐멘터리", "docu(가르치다)+ment+ary", "document, doctor"],
-                ["economics", "경제학", "eco(집)+nom(관리)+ics", "economy"],
-                ["submission", "복종, 제출", "sub(아래로)+miss(보내다)+ion", "submit, mission"],
-                ["store", "저장하다", "라틴어 instaurare (재건하다)", "storage, restore"],
-                ["grasp", "움켜잡다, 파악하다", "고대 영어 græspan (잡다)", "grab"],
-                ["satisfactory", "만족스러운", "satis(충분한)+fact(만들다)+ory", "satisfy, factory"],
-                ["avoidable", "피할 수 있는", "a(멀리)+void(비우다)+able", "avoid, empty"],
-                ["competitive", "경쟁의", "com(함께)+pet(구하다)+itive", "compete, petition"],
-                ["dissatisfaction", "불만", "dis(반대)+satisfaction(만족)", "satisfy"],
-                ["evaluate", "평가하다", "e(밖으로)+valu(가치)+ate", "value, valuable"],
-                ["conserve", "보존하다", "con(함께)+serv(지키다)+e", "conservation, reserve"],
-                ["seize", "붙잡다", "라틴어 sacire (소유권을 주장하다)", "seizure"],
-                ["allocate", "할당하다", "al(로)+loc(장소)+ate", "local, locate"],
-                ["celebration", "기념행사", "celebr(축하하다)+ation", "celebrate, celebrity"],
-                ["privacy", "사생활", "priv(개인의)+acy", "private, deprive"],
-                ["accuracy", "정확성", "ac(~에)+cur(돌보다)+acy", "accurate, cure"],
-                ["preservation", "보존", "pre(미리)+serv(지키다)+ation", "preserve"],
-                ["avoidance", "회피", "avoid(피하다)+ance", "avoid"],
-                ["surrender", "항복하다", "sur(위로)+render(주다)", "render"],
-                ["accurately", "정확하게", "accurate(정확한)+ly", "accuracy"],
-                ["minority", "소수", "minor(작은)+ity", "minor, minus"],
-                ["theoretical", "이론의", "theor(보다)+etical", "theory, theater"],
-                ["instead of", "~대신에", "in(~에)+stead(장소) + of", "steady"],
-                ["designate", "임명하다", "de(아래로)+sign(표시)+ate", "sign, design"],
-                ["innovation", "혁신", "in(안으로)+nov(새로운)+ation", "innovate, novel"],
-                ["accuse", "비난하다", "ac(~로)+cuse(이유/소송)", "cause, excuse"],
-                ["discomfort", "불편", "dis(반대)+comfort(편안함)", "comfort"],
-                ["tendency", "경향", "tend(뻗다)+ency", "tend, extend"],
-                ["refreshed", "상쾌한", "re(다시)+fresh(신선한)+ed", "fresh"],
-                ["disastrous", "처참한", "dis(반대)+astr(별)+ous", "disaster, astronomy"],
-                ["satisfy", "만족시키다", "satis(충분한)+fy(만들다)", "satisfaction"],
-                ["contentment", "만족", "con(함께)+tent(잡다)+ment", "content, contain"],
-                ["flee", "달아나다", "고대 영어 fleon", "flight"],
-                ["infectious", "전염성의", "in(안으로)+fect(만들다)+ious", "infect, effect"],
-                ["comfortable", "편안한", "com(강조)+fort(강한)+able", "comfort, force"],
-                ["competition", "경쟁", "com(함께)+pet(구하다)+ition", "compete"],
-                ["innovator", "혁신자", "in(안)+nov(새로운)+ator", "innovate"],
-                ["innovative", "혁신적인", "in(안)+nov(새로운)+ative", "innovate"],
-                ["journalist", "기자", "journ(하루)+al+ist", "journal"],
-                ["blame A for B", "B의 책임을 A에게 돌리다", "blasphemare(모독하다)", "blasphemy"],
-                ["oppose", "반대하다", "op(반대)+pose(두다)", "opposite, position"],
-                ["celebrity", "유명 인사", "celebr(유명한)+ity", "celebrate"],
-                ["refresh", "상쾌하게 하다", "re(다시)+fresh(신선한)", "fresh"],
-                ["infect", "감염시키다", "in(안으로)+fect(만들다)", "infection"],
-                ["assignment", "할당, 과제", "as(로)+sign(표시)+ment", "assign, sign"],
-                ["major", "주요한", "라틴어 major (더 큰)", "majority"],
-                ["opposition", "반대", "op(반대)+pos(두다)+ition", "oppose"]
+                ['scores of', '수십의, 많은', 'score(20) + s + of: 20이 여러 개 있는', 'score(점수, 20)'],
+                ['economy', '경제, 경기', 'eco(집) + nom(관리하다) + y: 집안 살림을 관리하는 것', 'economics(경제학), ecology(생태학)'],
+                ['belongings', '소유물, 재산', 'be(강조) + long(길다) + ings: 나와 오랫동안 함께하는 것들', 'belong(~에 속하다)'],
+                ['precision', '정확성', 'pre(미리) + cis(자르다) + ion: 미리 딱 맞게 잘라놓음', 'precise(정확한), scissors(가위)'],
+                ['journalism', '언론계', 'journ(날, 하루) + alism: 매일 일어나는 일을 기록하는 직업', 'journal(일기, 잡지), journey(여행)'],
+                ['precisely', '정확하게', 'pre(미리) + cis(자르다) + ely: 오차 없이 딱 맞게 자른 듯이', 'precise(정확한)'],
+                ['operate', '수술하다, 운영하다', 'oper(일하다) + ate: 일을 수행하다', 'operation(수술, 작전), cooperate(협력하다)'],
+                ['inaccurate', '부정확한', 'in(부정) + ac(강조) + cur(돌보다) + ate: 신경 써서 돌보지 않아 틀린', 'accurate(정확한), cure(치료하다)'],
+                ['reverse', '반대의, 뒤집다', 're(뒤로) + vers(돌다): 방향을 뒤로 휙 돌리다', 'version(버전), diverse(다양한)'],
+                ['demonstration', '시범, 증명, 시위', 'de(완전히) + monstr(보여주다) + ation: 확실히 보여주는 것', 'demonstrate(증명하다)'],
+                ['estimation', '판단, 평가', 'estim(평가하다) + ation: 가치를 매겨보는 것', 'estimate(평가하다), esteem(존경하다)'],
+                ['trendy', '최신 유행의', 'trend(유행) + y(형용사): 요즘의 흐름을 따르는', 'trend(경향)'],
+                ['documentary', '다큐멘터리, 기록 영화', 'docu(가르치다) + ment + ary: 사실을 기록하여 알려주는', 'document(문서), doctor(의사)'],
+                ['economics', '경제학', 'eco(집) + nom(관리하다) + ics(학문): 경제를 다루는 학문', 'economy(경제)'],
+                ['submission', '복종, 제출', 'sub(아래로) + miss(보내다) + ion: 권력 아래로 들어가거나 서류를 위로 올려 보냄', 'submit(제출하다, 복종하다), mission(임무)'],
+                ['store', '저장하다, 비축하다', '라틴어 instaurare(복구하다, 세우다)에서 유래 -> 모아두다', 'storage(저장)'],
+                ['grasp', '움켜잡다, 파악하다', '고대 영어 græspan(움켜쥐다)에서 유래 -> 뜻을 잡다', 'graspable(파악할 수 있는)'],
+                ['satisfactory', '만족스러운', 'satis(충분한) + fact(만들다) + ory: 기분을 충분하게 만들어주는', 'satisfy(만족시키다)'],
+                ['avoidable', '피할 수 있는', 'a(멀리) + void(비우다) + able: 텅 비워두고 멀리 갈 수 있는', 'avoid(피하다), empty(비어있는)'],
+                ['competitive', '경쟁의, 경쟁적인', 'com(함께) + pet(추구하다) + itive: 같은 목표를 향해 함께 뛰는', 'compete(경쟁하다), appetite(식욕)'],
+                ['dissatisfaction', '불만, 불평', 'dis(반대) + satis(충분한) + faction: 충분히 채워지지 않아 싫은 마음', 'satisfaction(만족)'],
+                ['evaluate', '평가하다', 'e(밖으로) + val(가치) + uate: 내재된 가치를 밖으로 끌어내어 매기다', 'value(가치)'],
+                ['conserve', '보존하다', 'con(함께) + serv(지키다): 함께 안전하게 지키다', 'conservation(보존), reserve(예약하다)'],
+                ['seize', '붙잡다, 장악하다', '라틴어 sacire(권리를 주장하다)에서 유래 -> 무력으로 빼앗다', 'seizure(압수)'],
+                ['allocate', '할당하다, 배분하다', 'al(~에) + loc(장소) + ate: 각자 알맞은 장소나 몫을 정해주다', 'locate(위치시키다), local(지역의)'],
+                ['celebration', '기념행사, 축하', 'celebr(붐비다, 기리다) + ation: 사람들이 많이 모여 기뻐하는 일', 'celebrate(축하하다), celebrity(유명인사)'],
+                ['privacy', '사생활', 'priv(떼어놓다) + acy: 공적인 것에서 혼자 떨어져 있는 상태', 'private(사적인), deprive(박탈하다)'],
+                ['accuracy', '정확성', 'ac(강조) + cur(돌보다) + acy: 세심하게 돌보아 오차가 없는 상태', 'accurate(정확한), cure(치료하다)'],
+                ['preservation', '보존, 저장', 'pre(미리) + serv(지키다) + ation: 손상되기 전에 미리 보호함', 'preserve(보존하다), reserve(보류하다)'],
+                ['avoidance', '회피, 방지', 'a(멀리) + void(비우다) + ance: 빈 공간으로 피해버리는 것', 'avoid(피하다)'],
+                ['surrender', '굴복하다, 항복하다', 'sur(위로) + render(주다): 양손을 위로 들고 모든 것을 내어주다', 'render(만들다, 주다)'],
+                ['accurately', '정확하게', 'ac(강조) + cur(돌보다) + ately: 오차 없이 꼼꼼하게', 'accurate(정확한)'],
+                ['minority', '소수', 'minor(더 작은) + ity: 수가 더 적은 집단', 'minor(사소한, 소수의), majority(다수)'],
+                ['theoretical', '이론의', 'theor(보다, 관찰하다) + etical: 현상을 관찰하여 세운 논리의', 'theory(이론), theater(극장)'],
+                ['instead of', '~대신에', 'in(안에) + stead(장소) + of: 그 자리에 대신 들어가는', 'steady(꾸준한 - 제자리에 있는)'],
+                ['designate', '임명하다, 지정하다', 'de(아래로) + sign(표시) + ate: 확실하게 표시해 두다', 'sign(표시), signal(신호)'],
+                ['consequent', '결과로서 일어나는', 'con(함께) + sequ(따르다) + ent: 원인과 함께 뒤따라오는', 'sequence(순서), consequence(결과)'],
+                ['hardship', '고난, 곤경', 'hard(단단한, 힘든) + ship(상태): 견디기 힘든 상태', 'hard(단단한)'],
+                ['remarkable', '주목할 만한', 're(강조) + mark(표시) + able: 눈에 띄게 표시해 둘 만한', 'remark(언급하다, 주목하다), mark(표시)'],
+                ['foreign', '외국의', 'for(바깥) + eign: 문 밖의, 외부의', 'foreigner(외국인), door(문)'],
+                ['track', '추적하다, 자취', '고대 프랑스어 trac(말이나 수레가 지나간 자국)에서 유래', 'trace(추적하다)'],
+                ['cognition', '인식, 인지', 'co(완전히) + gn(알다) + ition: 마음속으로 완전히 알아차림', 'recognize(인식하다), ignore(무시하다)'],
+                ['join', '결합하다', '라틴어 jungere(결합하다)에서 유래', 'joint(관절, 공동의)'],
+                ['numerous', '다수의, 많은', 'numer(수) + ous(형용사): 숫자가 아주 많은', 'number(숫자)'],
+                ['accusation', '고발, 비난', 'ac(~에) + cus(이유, 소송) + ation: 법적인 이유를 들어 탓함', 'accuse(고발하다), excuse(변명하다)'],
+                ['disperse', '흩어지다, 해산시키다', 'dis(멀리) + spars(뿌리다): 씨앗을 이리저리 멀리 흩뿌리다', 'sparse(드문드문한), spark(불꽃)'],
+                ['noticeable', '눈에 띄는', 'not(알다) + ice + able: 쉽게 알아차릴 수 있는', 'notice(알아차리다), note(메모, 주목)'],
+                ['biologist', '생물학자', 'bio(생명) + log(학문) + ist(사람): 생명을 연구하는 사람', 'biology(생물학), biography(전기)'],
+                ['draw', '끌다, 당기다, 그리다', '고대 영어 dragan(당기다)에서 유래 -> 선을 끌어당겨 그리다', 'drag(끌다)'],
+                ['extensive', '광범위한', 'ex(밖으로) + tens(뻗다) + ive: 밖으로 아주 넓게 뻗어 있는', 'extend(연장하다), tense(긴장한)'],
+                ['innovator', '혁신자', 'in(안으로) + nov(새로운) + ator: 새로운 것을 조직 안으로 들여오는 사람', 'innovate(혁신하다), novel(새로운, 소설)'],
+                ['innovative', '혁신적인', 'in(안으로) + nov(새로운) + ative: 새롭게 변화시키는', 'innovation(혁신)'],
+                ['journalist', '기자, 언론인', 'journ(날, 하루) + alist: 매일의 뉴스를 다루는 사람', 'journal(잡지, 일기)'],
+                ['blame A for B', 'B의 책임을 A에게 돌리다', '고대 프랑스어 blasmer(비난하다)에서 유래', 'blaspheme(모독하다)'],
+                ['oppose', '반대하다', 'ob(~에 맞서) + pose(두다): 맞은편에 서서 저항하다', 'opposite(반대의), position(위치)'],
+                ['celebrity', '유명 인사', 'celebr(붐비다, 기리다) + ity: 많은 사람들이 칭송하는 사람', 'celebrate(축하하다)'],
+                ['refresh', '상쾌하게 하다', 're(다시) + fresh(신선한): 피로를 풀고 다시 신선하게 만들다', 'fresh(신선한)'],
+                ['infect', '감염시키다', 'in(안으로) + fect(만들다, 행하다): 몸 안으로 병균이 들어와 작용하다', 'infection(감염), factory(공장)'],
+                ['assignment', '할당, 과제', 'as(~에) + sign(표시) + ment: 기호를 표시하여 각자에게 맡긴 일', 'assign(할당하다), sign(기호)'],
+                ['major', '대부분의, 주요한', '라틴어 major(더 큰)에서 유래', 'majority(다수)'],
+                ['opposition', '반대, 방해', 'ob(~에 맞서) + pos(두다) + ition: 맞서고 있는 상태', 'oppose(반대하다)']
             ],
             9: [
-                ["equipment", "장비", "equip(갖추다)+ment", "equip"],
-                ["appropriate", "적절한", "ap(로)+propri(자신의것)+ate", "proper, property"],
-                ["construction", "건설", "con(함께)+struct(세우다)+ion", "construct, structure"],
-                ["inadequate", "부적당한", "in(부정)+adequate(적당한)", "adequate, equal"],
-                ["adequately", "충분히", "ad(로)+equ(같은)+ately", "adequate"],
-                ["guilt", "유죄, 죄책감", "고대 영어 gylt (죄, 빚)", "guilty"],
-                ["announce", "발표하다", "an(로)+nounc(알리다)+e", "announcer, pronounce"],
-                ["edition", "판, 호", "e(밖으로)+dit(주다)+ion", "edit, condition"],
-                ["praise", "칭찬하다", "라틴어 pretium (가치, 가격)", "price, precious"],
-                ["behave", "행동하다", "be(강조)+have(갖다)", "behavior, have"],
-                ["commitment", "약속, 헌신", "com(완전히)+mit(보내다)+ment", "commit, mission"],
-                ["demolish", "철거하다", "de(아래로)+mol(덩어리)+ish", "molecule"],
-                ["prestige", "위신, 명성", "pre(미리)+stig(묶다)+e", "prestigious, stick"],
-                ["settlement", "합의, 정착지", "settle(정착하다)+ment", "settle, set"],
-                ["sustain", "유지하다", "sus(아래서)+tain(잡다)", "contain, maintain"],
-                ["gene", "유전자", "gen(발생하다)+e", "generate, genetics"],
-                ["corporation", "기업", "corpor(몸)+ation", "corporate, corpse"],
-                ["strict", "엄격한", "strict(팽팽하게 당겨진)", "restrict, strain"],
-                ["analysis", "분석", "ana(위로)+lys(풀다)+is", "analyze, solve"],
-                ["burden", "부담", "bear(나르다)에서 유래", "bear"],
-                ["fame", "명성", "fam(말하다)+e", "famous, fable"],
-                ["shine", "빛나다", "고대 영어 scinan (빛나다)", "shiny"],
-                ["editor", "편집자", "e(밖으로)+dit(주다)+or", "edit, edition"],
-                ["editorial", "편집의, 사설", "e(밖)+dit(주다)+orial", "edit"],
-                ["own", "소유하다", "owe(빚지다)의 과거분사 유래", "owner, owe"],
-                ["depart", "출발하다", "de(분리)+part(부분)", "department, part"],
-                ["remark", "주목, 의견을 말하다", "re(강조)+mark(표시하다)", "remarkable, mark"],
-                ["possession", "소유", "pos(할수있는)+sess(앉다)+ion", "possess, possible"],
-                ["apparently", "명백히", "ap(로)+par(보이다)+ently", "appear, transparent"],
-                ["horizon", "지평선, 시야", "horiz(경계짓다)+on", "horizontal"],
-                ["arrival", "도착", "ar(로)+riv(강)+al", "arrive, river"],
-                ["delicacy", "섬세함", "delic(기쁘게하다)+acy", "delicate, delicious"],
-                ["careful", "주의 깊은", "care(주의)+ful", "care, careless"],
-                ["restriction", "제한", "re(뒤로)+strict(당기다)+ion", "restrict, strict"],
-                ["persistent", "끈질긴", "per(완전히)+sist(서다)+ent", "persist, consist"],
-                ["initially", "처음에", "in(안으로)+it(가다)+ially", "initial, exit"],
-                ["athletic", "운동 경기의", "athlet(경기하는사람)+ic", "athlete"],
-                ["limit", "제한하다", "limin(문지방, 경계)", "limitation, eliminate"],
-                ["notable", "주목할 만한", "not(알다)+able", "note, notice"],
-                ["hug", "껴안다", "고대 노르드어 hugga (위안을 주다)", "huge"],
-                ["ascendant", "조상, 선조", "ad(위로)+scend(오르다)+ant", "ascend, descend"],
-                ["extension", "확장", "ex(밖으로)+tens(뻗다)+ion", "extend, tension"],
-                ["retirement", "은퇴", "re(뒤로)+tire(끌다)+ment", "retire"],
-                ["remarkably", "현저하게", "re(강조)+mark(표시)+ably", "remark"],
-                ["obviously", "명백하게", "ob(앞에)+vi(길)+ously", "obvious, via"],
-                ["descendant", "자손, 후예", "de(아래로)+scend(오르다)+ant", "descend"],
-                ["initialize", "초기화하다", "in(안)+it(가다)+ialize", "initial, exit"],
-                ["control", "통제하다", "contra(반대)+roll(바퀴)", "roll"],
-                ["draw", "끌다, 그리다", "고대 영어 dragan (당기다)", "drag"],
-                ["extensive", "광범위한", "ex(밖으로)+tens(뻗다)+ive", "extend, tension"]
+                ['equipment', '장비', 'equip(갖추다) + ment: 특정 목적을 위해 갖추어 놓은 물건들', 'equip(장비를 갖추다)'],
+                ['appropriate', '적당한, 적절한', 'ap(~에) + propri(자신의 것) + ate: 상황에 맞게 내 것으로 만드는 -> 알맞은', 'property(재산), proper(적절한)'],
+                ['construction', '건축, 건설', 'con(함께) + struct(세우다) + ion: 자재를 함께 모아 뼈대를 세움', 'construct(건설하다), structure(구조)'],
+                ['inadequate', '부적당한, 불충분한', 'in(부정) + ad(~에) + equ(같은) + ate: 기준과 같아지지 않는 -> 모자란', 'adequate(충분한), equal(같은)'],
+                ['adequately', '충분히', 'ad(~에) + equ(같은) + ately: 기준과 딱 같게 될 정도로', 'adequate(적절한)'],
+                ['guilt', '유죄, 죄책감', '고대 영어 gylt(범죄, 빚)에서 유래: 지은 죄', 'guilty(유죄의)'],
+                ['announce', '발표하다, 알리다', 'an(~에) + nounc(말하다) + e: 사람들에게 소리 내어 전하다', 'announcement(발표), pronounce(발음하다)'],
+                ['edition', '판, 호', 'e(밖으로) + dit(주다) + ion: 원고를 세상 밖으로 내어놓은 결과물', 'edit(편집하다), tradition(전통 - 넘겨줌)'],
+                ['praise', '칭찬하다', '라틴어 pretium(가치, 가격)에서 유래: 가치를 높게 평가해주다', 'price(가격), precious(귀중한)'],
+                ['behave', '행동하다', 'be(강조) + have(가지다): 스스로의 태도를 꽉 쥐고 처신하다', 'behavior(행동)'],
+                ['commitment', '약속, 헌신', 'com(완전히) + mit(보내다) + ment: 내 마음이나 노력을 한 곳으로 완전히 보냄', 'commit(저지르다, 헌신하다), mission(임무)'],
+                ['demolish', '철거하다, 허물다', 'de(아래로) + mol(쌓다) + ish: 높게 쌓아 올린 것을 아래로 무너뜨리다', 'demolition(파괴)'],
+                ['prestige', '위신, 명성', 'pre(미리) + stig(묶다) + e: 시선을 꽉 묶어두는 매력이나 권위', 'prestigious(명성 있는)'],
+                ['settlement', '합의, 해결, 정착지', 'settle(정착하다, 해결하다) + ment: 자리를 잡거나 문제가 가라앉은 상태', 'settle(해결하다, 정착하다)'],
+                ['sustain', '유지하다', 'sus(아래에서) + tain(잡다): 밑에서 떠받쳐 쓰러지지 않게 지탱하다', 'maintain(유지하다), contain(포함하다)'],
+                ['gene', '유전자', 'gen(발생하다, 낳다) + e: 생명을 낳고 발생시키는 기본 단위', 'genetics(유전학), generate(발생시키다)'],
+                ['corporation', '기업, 법인', 'corpor(몸) + ation: 여러 사람이 모여 하나의 몸(조직)을 이룬 것', 'corporate(기업의), corpse(시체)'],
+                ['strict', '엄격한', 'strict(팽팽히 당기다): 끈을 팽팽하게 묶듯 규칙이 꽉 조이는', 'restrict(제한하다), district(구역)'],
+                ['analysis', '분석', 'ana(위로) + lys(풀다) + is: 복잡하게 얽힌 것을 하나씩 풀어헤쳐 봄', 'analyze(분석하다)'],
+                ['burden', '부담, 짐', 'bear(나르다, 참다)의 명사형에서 유래: 등에 짊어진 무거운 것', 'bear(참다)'],
+                ['fame', '명성, 평판', 'fa(말하다) + me: 사람들 입에 오르내리는 소문이나 명성', 'famous(유명한), fate(운명)'],
+                ['shine', '빛나다', '고대 영어 scinan(빛을 내다)에서 유래', 'shiny(빛나는)'],
+                ['editor', '편집자', 'e(밖으로) + dit(주다) + or: 글을 다듬어 밖으로 내보내는 사람', 'edit(편집하다)'],
+                ['editorial', '편집의, 사설', 'edit(편집하다) + orial: 편집자가 신문의 입장을 밝혀 쓴 글', 'edition(판)'],
+                ['elect', '선출하다', 'e(밖으로) + lect(고르다): 여러 후보 중 밖으로 뽑아내다', 'election(선거), select(선택하다)'],
+                ['availability', '이용도', 'a(~에) + vail(가치) + ability: 쓸모 있게 이용할 수 있는 능력이나 가능성', 'available(이용 가능한), value(가치)'],
+                ['restoration', '복구, 회복', 're(다시) + stor(세우다) + ation: 무너진 것을 다시 세워 원래대로 돌려놓음', 'restore(복구하다), store(저장하다)'],
+                ['press', '누르다, 압박하다', '라틴어 pressare(누르다)에서 유래', 'pressure(압력), express(표현하다)'],
+                ['accuse A of B', 'A를 B의 혐의로 고소하다', 'ac(~에) + cus(이유, 고소) + e: B라는 이유를 들어 A를 탓하다', 'excuse(변명하다)'],
+                ['reveal', '폭로하다, 드러내다', 're(반대) + veal(베일): 가리고 있던 베일을 걷어내다', 'veil(베일)'],
+                ['reconstruct', '재건하다, 복원하다', 're(다시) + con(함께) + struct(세우다): 부서진 뼈대를 다시 세우다', 'construct(건설하다), structure(구조)'],
+                ['profession', '전문직', 'pro(앞에서) + fess(말하다) + ion: 대중 앞에서 전문적인 지식을 선언하는 직업', 'professor(교수), confess(고백하다)'],
+                ['capable', '~할 수 있는', 'cap(잡다) + able: 무엇인가를 움켜잡고 해낼 수 있는', 'capacity(용량, 능력), capture(포획하다)'],
+                ['discourse', '담화, 강연', 'dis(이리저리) + cours(달리다): 이리저리 오가며 깊이 있게 나누는 대화', 'course(과정), current(현재의, 흐름)'],
+                ['refer', '조회하다, 참조하다', 're(다시) + fer(나르다): 정보를 얻기 위해 다시 그곳으로 마음을 가져가다', 'reference(참조), prefer(선호하다)'],
+                ['injure', '상처를 입히다', 'in(부정) + jur(법, 올바름) + e: 법이나 도리에 어긋나게 해를 끼치다', 'injury(부상), jury(배심원단)'],
+                ['consequent', '결과로서 일어나는', 'con(함께) + sequ(따르다) + ent: 어떤 원인에 이어서 뒤따라 발생한', 'consequence(결과), sequence(순서)'],
+                ['hardship', '고난, 곤경', 'hard(단단한, 굳은) + ship(상태): 삶이 단단하게 굳어버려 견디기 힘든 상태', 'hard(어려운)'],
+                ['remarkable', '주목할 만한', 're(다시) + mark(표시) + able: 계속해서 눈에 띄어 표시해 둘 만한', 'remark(언급하다)'],
+                ['foreign', '외국의', 'for(바깥) + eign: 자기 나라 문 밖의', 'foreigner(외국인)'],
+                ['track', '추적하다, 자취', '고대 프랑스어 trac(수레바퀴 자국)에서 유래', 'trace(자취)'],
+                ['cognition', '인식, 인지', 'co(완전히) + gn(알다) + ition: 마음과 뇌가 완전히 알아차림', 'recognize(인식하다), ignore(무시하다)'],
+                ['join', '결합하다', '라틴어 jungere(결합하다)에서 유래', 'joint(공동의, 관절)'],
+                ['numerous', '다수의, 많은', 'numer(수) + ous: 숫자가 헤아릴 수 없이 많은', 'number(숫자), numeral(숫자)']
             ],
             10: [
-                ["offspring", "자식, 자손", "off(떨어져) + spring(튀어오르다)", "spring"],
-                ["shiver", "떨다", "중세 영어 chiveren (턱이 부딪히다)", "quiver"],
-                ["elaborate", "정교한", "e(밖으로)+labor(노동)+ate", "labor, laboratory"],
-                ["eternal", "영구한", "aevum(시대)+ernal", "eternity"],
-                ["cautiously", "주의 깊게", "caut(주의)+iously", "caution"],
-                ["be associated with", "~와 연관되다", "as(로)+soci(동료)+ated", "social, society"],
-                ["astonishing", "놀랄 만한", "ex(밖으로)+ton(천둥)+ishing", "astonish, stun"],
-                ["momentary", "순간의", "moment(순간)+ary", "moment"],
-                ["qualify", "자격을 얻다", "qual(어떤상태)+ify(만들다)", "quality"],
-                ["innovate", "혁신하다", "in(안으로)+nov(새로운)+ate", "novel, novice"],
-                ["reject", "거절하다", "re(뒤로)+ject(던지다)", "rejection, object"],
-                ["adjust", "조절하다", "ad(로)+just(올바른)", "justice, justify"],
-                ["ordinary", "평범한", "ordin(순서)+ary", "order, subordinate"],
-                ["resistance", "저항", "re(뒤로)+sist(서다)+ance", "resist, insist"],
-                ["lengthen", "길어지다", "length(길이)+en(만들다)", "long, length"],
-                ["have something to do with", "~와 관계가 있다", "do with", "do"],
-                ["accept", "받아들이다", "ad(쪽으로)+cept(잡다)", "acceptable, except"],
-                ["permanently", "영구적으로", "per(끝까지)+man(머무르다)+ently", "permanent, remain"],
-                ["qualification", "자격", "qual(상태)+ific+ation", "qualify, quality"],
-                ["device", "장치, 고안", "di(분리)+vid(나누다)+ce", "divide, devise"],
-                ["leave", "물려주다, 남기다", "고대 영어 læfan (남겨두다)", "left"],
-                ["regulation", "규정, 조절", "regul(규칙)+ation", "regular, rule"],
-                ["logic", "논리", "log(말/이성)+ic", "logical, apology"],
-                ["memory", "기억", "memor(기억하는)+y", "remember, memorial"],
-                ["violence", "폭력", "viol(힘)+ence", "violent, violate"],
-                ["submissive", "순종적인", "sub(아래로)+miss(보내다)+ive", "submit, mission"],
-                ["innocence", "무죄, 순수", "in(부정)+noc(해치다)+ence", "innocent, noxious"],
-                ["agency", "대리점", "ag(행하다)+ency", "agent, act"],
-                ["aggression", "공격성", "ag(로)+gress(가다)+ion", "aggressive, progress"],
-                ["radically", "급진적으로", "radic(뿌리)+ally", "radical, radish"],
-                ["punishment", "벌", "punish(벌하다)+ment", "punish, penalty"],
-                ["alternate", "교대로 하다", "alter(다른)+nate", "alter, alternative"],
-                ["settler", "정착민", "settle(정착하다)+er", "settle, set"],
-                ["rapidly", "신속히", "rapid(빠른)+ly", "rapid"],
-                ["immature", "미성숙한", "im(부정)+mature(성숙한)", "mature"],
-                ["serious", "심각한", "seri(무거운)+ous", "seriously"],
-                ["registration", "등록", "re(다시)+gistr(나르다)+ation", "register, digest"],
-                ["premature", "시기상조의", "pre(미리)+mature(성숙한)", "mature"],
-                ["manufacturer", "제조업자", "manu(손)+fact(만들다)+urer", "manual, factory"],
-                ["destroy", "파괴하다", "de(반대)+stroy(세우다)", "destruction, structure"],
-                ["remark", "주목, 비평", "re(강조)+mark(표시하다)", "remarkable, mark"],
-                ["denial", "부인", "de(완전히)+ni(부정하다)+al", "deny, negative"],
-                ["severely", "심하게", "severe(엄격한)+ly", "severe"],
-                ["revolve", "회전하다", "re(다시)+volv(굴리다)", "revolution, involve"],
-                ["draw", "끌다", "고대 영어 dragan (당기다)", "drag"],
-                ["extensive", "광범위한", "ex(밖으로)+tens(뻗다)+ive", "extend, tension"]
+                ['offspring', '자식, 자손', 'off(떨어져) + spring(솟아나다): 줄기에서 떨어져 새로 솟아난 가지 -> 자손', 'spring(봄, 샘솟다)'],
+                ['shiver', '떨다, 전율', '고대 영어 scifrian(조각나다, 떨다)에서 유래', 'quiver(떨다)'],
+                ['elaborate', '정교한, 공들인', 'e(밖으로) + labor(노동) + ate: 밖으로 드러날 때까지 엄청난 노동과 공을 들인', 'labor(노동), laboratory(실험실)'],
+                ['eternal', '영구한, 영원한', '라틴어 aeternus(시대가 끝나지 않는)에서 유래', 'eternity(영원)'],
+                ['cautiously', '주의 깊게', 'caut(조심) + iously: 살금살금 조심스럽게', 'caution(주의)'],
+                ['be associated with', '~와 연관되다', 'as(~에) + soci(동료) + ate: 서로 무리를 지어 동료가 되다', 'associate(연관시키다), society(사회)'],
+                ['astonishing', '놀랄 만한', 'ex(밖으로) + ton(번개 치다) + ishing: 벼락을 맞은 듯 깜짝 놀라게 하는', 'astonish(놀라게 하다)'],
+                ['momentary', '순간의', 'moment(순간) + ary: 눈 깜짝할 그 찰나의', 'moment(순간), momentous(중대한)'],
+                ['qualify', '자격을 얻다', 'qual(어떠한 성질) + ify(만들다): 일정한 조건이나 성질을 갖추게 만들다', 'quality(품질)'],
+                ['innovate', '혁신하다', 'in(안으로) + nov(새로운) + ate: 조직 안으로 전에 없던 새로운 것을 들여오다', 'innovation(혁신), novel(새로운)'],
+                ['reject', '거절하다', 're(뒤로) + ject(던지다): 제안받은 것을 뒤로 휙 던져버리다', 'rejection(거절), project(투사하다)'],
+                ['adjust', '조절하다', 'ad(~에) + just(올바른): 기준에 딱 맞도록 바르게 고치다', 'adjustment(조정), justify(정당화하다)'],
+                ['ordinary', '평범한', 'ordin(순서) + ary: 정해진 순서와 일상적인 궤도를 따르는', 'order(순서, 명령)'],
+                ['resistance', '저항, 반대', 're(뒤로) + sist(서다) + ance: 밀리지 않으려고 뒤로 버티고 서 있는 것', 'resist(저항하다), insist(주장하다)'],
+                ['lengthen', '길어지다', 'length(길이) + en(만들다): 길이가 쭉 늘어나게 만들다', 'long(긴)'],
+                ['have something to do with', '~와 관계가 있다', '무언가(something) 해야 할 일(to do)이 서로 얽혀 있다', 'nothing to do with(~와 관계가 없다)'],
+                ['accept', '받아들이다', 'ac(~에) + cept(잡다): 내 쪽으로 잡아당겨 품에 안다', 'acceptable(수용할 수 있는), except(~을 제외하고)'],
+                ['permanently', '영구적으로', 'per(완전히) + man(머무르다) + ently: 그 자리에 완전히 머물러 변하지 않고', 'permanent(영구적인), remain(남아있다)'],
+                ['qualification', '자격, 자질', 'qual(성질) + ifification: 필요한 자격이나 성질을 부여받음', 'qualify(자격을 주다)'],
+                ['device', '고안, 장치', 'de(분리하여) + vis(나누다) + e: 부분별로 나누어 정교하게 짜 맞춘 물건', 'devise(고안하다), divide(나누다)'],
+                ['leave', '물려주다, 남기다', '고대 영어 læfan(뒤에 남겨두고 가다)에서 유래', 'left(남겨진)'],
+                ['regulation', '규정, 법규', 'regul(규칙) + ation: 정해진 규칙대로 통제하는 것', 'regulate(규제하다), regular(규칙적인)'],
+                ['logic', '논리', 'log(말, 이성) + ic(학문): 이치에 맞는 말의 체계', 'logical(논리적인), apology(사과)'],
+                ['memory', '기억', 'memor(기억하는) + y: 머릿속에 간직하고 있는 것', 'memorize(기억하다), remember(기억나다)'],
+                ['own', '소유하다', '고대 영어 agen(자신의 것)에서 유래', 'owner(소유자)'],
+                ['depart', '출발하다', 'de(분리하여) + part(나누다): 원래 있던 곳에서 떨어져 나와 떠나다', 'departure(출발), part(부분)'],
+                ['remark', '발언, 주목', 're(다시) + mark(표시하다): 다시 한 번 표시할 만큼 중요하게 콕 집어 말함', 'remarkable(주목할 만한), mark(표시)'],
+                ['possession', '소유, 소지품', 'pos(할 수 있다) + sess(앉다) + ion: 내 마음대로 깔고 앉아 차지할 수 있는 상태', 'possess(소유하다), obsess(사로잡다)'],
+                ['apparently', '명백히', 'ap(~로) + par(보이다) + ently: 겉으로 환히 보일 만큼 분명하게', 'apparent(명백한), appear(나타나다)'],
+                ['horizon', '수평선, 시야', '그리스어 horizein(경계를 짓다)에서 유래: 하늘과 땅을 나누는 선', 'horizontal(수평의)'],
+                ['arrival', '도착', 'ar(~에) + riv(강기슭) + al: 배가 강기슭(목적지)에 닿음', 'arrive(도착하다), river(강)'],
+                ['delicacy', '섬세함', 'de(아래로) + lic(유혹하다) + acy: 살살 유혹하듯 부드럽고 섬세한 것', 'delicate(섬세한), delicious(맛있는)'],
+                ['careful', '조심스러운', 'care(주의, 걱정) + ful: 걱정이나 주의가 가득 찬', 'care(돌보다)'],
+                ['restriction', '제한, 한정', 're(뒤로) + strict(팽팽히 당기다) + ion: 뒤로 줄을 당겨 더 못 가게 막음', 'restrict(제한하다), strict(엄격한)'],
+                ['persistent', '끈질긴', 'per(완전히) + sist(서다) + ent: 끝까지 버티고 서서 포기하지 않는', 'persist(고집하다), insist(주장하다)'],
+                ['initially', '처음에', 'in(안으로) + it(가다) + ially: 첫발을 안으로 들여놓을 때', 'initial(초기의), exit(출구)'],
+                ['athletic', '운동 경기의', '그리스어 athlon(상)에서 유래: 상을 타기 위해 경쟁하는', 'athlete(운동선수)'],
+                ['limit', '제한하다', '라틴어 limes(경계선, 국경)에서 유래', 'limitation(제한)'],
+                ['notable', '주목할 만한', 'not(알다, 표시하다) + able: 꼭 알아두고 표시해 둘 만한', 'note(메모, 주목), notice(알아차리다)'],
+                ['hug', '껴안다', '고대 노르드어 hugga(편안하게 하다)에서 유래', 'huge(거대한 - 어원무관)'],
+                ['ascendant', '선조, 우세한', 'ad(~에) + scend(오르다) + ant: 족보 위로 올라가면 있는 사람', 'ascend(오르다), descend(내려가다)'],
+                ['extension', '확장, 확대', 'ex(밖으로) + tens(뻗다) + ion: 밖으로 쭉 길게 뻗어 늘림', 'extend(연장하다), tense(긴장한)'],
+                ['retirement', '은퇴', 're(뒤로) + tire(당기다) + ment: 현역에서 물러나 뒤로 쑥 빠짐', 'retire(은퇴하다)'],
+                ['remarkably', '현저하게, 매우', 're(다시) + mark(표시) + ably: 다시 표시할 만큼 눈에 띄게', 'remarkable(주목할 만한)'],
+                ['obviously', '명백하게', 'ob(~의 앞에) + vi(길) + ously: 길 한가운데 있어 누구나 볼 수 있게', 'obvious(명백한), via(~을 경유하여)'],
+                ['descendant', '자손, 후예', 'de(아래로) + scend(오르다, 걷다) + ant: 족보 아래로 내려가는 사람', 'descend(내려오다), ascend(오르다)'],
+                ['initialize', '초기화하다', 'initial(처음의) + ize(만들다): 맨 처음 상태로 다시 돌려놓다', 'initial(초기의)'],
+                ['control', '통제하다', 'contra(반대하여) + roll(바퀴, 기록): 장부를 대조하여 검사하다 -> 통제하다', 'controller(관리자)'],
+                ['disapprove', '찬성하지 않다', 'dis(반대) + ap(~로) + prove(증명하다, 좋다고 하다): 좋다고 인정하지 않다', 'approve(승인하다)'],
+                ['cause', '야기하다, 원인', '라틴어 causa(이유)에서 유래', 'because(~때문에)']
             ],
             11: [
-                ["result", "결과", "re(뒤로)+sult(뛰다)", "insult, consult"],
-                ["be considered[viewed] as", "~으로 여겨지다", "consider(고려하다) + as", "consider"],
-                ["enormous", "거대한, 매우 큰", "e(밖으로)+norm(규범)+ous", "normal"],
-                ["component", "성분, 구성 요소", "com(함께)+pon(두다)+ent", "compose, postpone"],
-                ["property", "재산, 부동산", "proper(자기 자신의)+ty", "proper"],
-                ["disclosure", "폭로, 밝혀진 사실", "disclose(폭로하다)+ure", "disclose"],
-                ["incapacity", "무능, 무력", "in(부정)+capacity(능력)", "capacity, capable"],
-                ["charge", "고발하다, 고소하다", "라틴어 carricare(짐을 싣다)", "discharge"],
-                ["consequently", "그 결과로", "con(함께)+sequ(따르다)+ently", "consequence, sequence"],
-                ["undergo", "경험하다", "under(아래)+go(가다)", "go"],
-                ["carbonate", "탄화시키다", "carbon(탄소)+ate", "carbon"],
-                ["have trouble[a hard time] -ing", "~하는 데 어려움을 겪다", "trouble(문제)", "trouble"],
-                ["be thought of as", "~으로 여겨지다", "think of A as B 수동태", "think"],
-                ["intelligence", "지능, 지성", "inter(사이에)+leg(선택하다)+ence", "intellect, neglect"],
-                ["tiny", "아주 작은", "중세 영어 tine(매우 작은)", "tiny"],
-                ["biology", "생물학", "bio(생명)+logy(학문)", "biography, logic"],
-                ["assemble", "모으다, 집합시키다", "as(로)+semble(비슷한)", "resemble"],
-                ["discovery", "발견, 발견물", "dis(반대)+cover(덮다)+y", "discover, cover"],
-                ["able", "~할 수 있는, 유능한", "라틴어 habilis(다루기 쉬운)", "ability"],
-                ["divide", "나누다", "di(따로)+vide(나누다)", "division, individual"],
-                ["negotiation", "협상", "neg(부정)+otium(여가)+ation", "negotiate"],
-                ["similarity", "유사", "simil(비슷한)+arity", "similar, simulate"],
-                ["metaphor", "은유, 비유", "meta(넘어)+phor(나르다)", "transfer, ferry"],
-                ["effect", "결과, 효과", "ef(밖으로)+fect(만들다)", "affect, factory"],
-                ["elect", "선출하다, 선택하다", "e(밖으로)+lect(선택하다)", "election, select"],
-                ["availability", "이용도", "avail(도움이 되다)+ability", "available, value"],
-                ["restoration", "복구, 회복", "re(다시)+stor(세우다)+ation", "restore, store"],
-                ["press", "누르다, 압박하다", "라틴어 pressare(누르다)", "pressure, express"],
-                ["accuse A of B", "A를 B의 혐의로 고소[비난]하다", "ad(로)+causa(이유)", "accuse, cause"],
-                ["reveal", "폭로하다, 드러내다", "re(뒤로)+veal(베일)", "veil"],
-                ["reconstruct", "재건하다, 복원하다", "re(다시)+construct(건설하다)", "construct, structure"],
-                ["profession", "직업, 전문직", "pro(앞으로)+fess(말하다)+ion", "profess, confess"],
-                ["capable", "~할 수 있는, 능력 있는", "cap(잡다)+able", "capacity, capture"],
-                ["discourse", "담화, 강연", "dis(이리저리)+course(달리다)", "course, current"],
-                ["refer", "조회하다, 참조시키다", "re(다시)+fer(나르다)", "reference, prefer"],
-                ["injure", "상처를 입히다", "in(부정)+jur(법)+e", "injury, jury"],
-                ["consequent", "결과로서 일어나는", "con(함께)+sequ(따르다)+ent", "sequence"],
-                ["hardship", "고난, 곤경", "hard(단단한)+ship", "hard"],
-                ["remarkable", "주목할 만한", "remark(주목하다)+able", "remark, mark"],
-                ["foreign", "외국의, 외국산의", "for(밖의)+eign", "foreigner"],
-                ["track", "추적하다, 흔적", "고대 프랑스어 trac(말 발자국)", "trace"],
-                ["cognition", "인식, 인지", "co(함께)+gnit(알다)+ion", "recognize, ignore"],
-                ["join", "결합하다", "라틴어 jungere(결합하다)", "joint, junction"],
-                ["numerous", "다수의, 많은", "numer(수)+ous", "number"],
-                ["accusation", "고발, 비난", "accuse(고발하다)+ation", "accuse"],
-                ["disperse", "흩어지다, 해산시키다", "dis(멀리)+spers(흩뿌리다)", "sparse"],
-                ["noticeable", "눈에 띄는", "notice(주목)+able", "note, notify"],
-                ["biologist", "생물학자", "bio(생명)+log(학문)+ist", "biology"]
+                ['result', '결과', 're(뒤로) + sult(뛰다): 일이 부딪혀서 튕겨 나온 것', 'insult(모욕하다)'],
+                ['be considered as', '~으로 여겨지다', 'consider(고려하다)의 수동태 형태', 'consider(고려하다)'],
+                ['enormous', '거대한', 'e(밖으로) + norm(기준) + ous: 기준치를 벗어나게 아주 큰', 'normal(정상적인)'],
+                ['component', '성분, 구성 요소', 'com(함께) + pon(놓다) + ent: 함께 놓여서 전체를 이루는 부분', 'compose(구성하다)'],
+                ['property', '재산, 특성', 'proper(자신의 것) + ty: 자신에게 고유하게 속한 재산이나 특징', 'proper(적절한)'],
+                ['disclosure', '폭로', 'dis(반대) + clos(닫다) + ure: 닫혀 있던 것을 열어 드러냄', 'disclose(폭로하다), close(닫다)'],
+                ['incapacity', '무능', 'in(부정) + cap(잡다) + acity: 무언가를 잡아챌 능력이 없음', 'capacity(능력), capable(능력 있는)'],
+                ['charge', '고발하다, 청구하다', '라틴어 carricare(수레에 짐을 싣다) -> 부담을 지우다', 'discharge(방출하다)'],
+                ['consequently', '그 결과로', 'con(함께) + sequ(따르다) + ently: 원인에 이어서 뒤따라오게', 'consequence(결과)'],
+                ['undergo', '경험하다', 'under(아래에서) + go(가다): 힘든 상황의 밑바닥을 지나가다', 'go(가다)'],
+                ['carbonate', '탄화시키다', 'carbon(탄소) + ate(동사): 탄소를 첨가하거나 숯으로 만들다', 'carbon(탄소)'],
+                ['have trouble -ing', '~하는 데 어려움을 겪다', 'trouble(문제, 골칫거리)이 있다', 'trouble(어려움)'],
+                ['be thought of as', '~으로 여겨지다', 'think of A as B의 수동태 구문', 'think(생각하다)'],
+                ['intelligence', '지능, 지성', 'inter(사이에) + leg(선택하다) + ence: 여러 정보 사이에서 올바른 것을 골라내는 능력', 'intelligent(지능적인), select(선택하다)'],
+                ['tiny', '아주 작은', '중세 영어 tine(아주 작은 것)에서 유래', 'teeny(조그마한)'],
+                ['biology', '생물학', 'bio(생명) + logy(학문): 생명을 연구하는 학문', 'biologist(생물학자)'],
+                ['assemble', '모으다, 집합시키다', 'ad(~에) + sembl(비슷한, 함께): 같은 목적을 가진 사람들을 한데 모으다', 'assembly(의회, 조립), resemble(닮다)'],
+                ['discovery', '발견', 'dis(반대) + cover(덮다) + y: 덮여있던 것을 걷어내서 찾아냄', 'discover(발견하다)'],
+                ['able', '~할 수 있는', '라틴어 habilis(다루기 쉬운, 적합한)에서 유래', 'ability(능력)'],
+                ['divide', '나누다', 'di(둘로) + vid(나누다): 두 조각 이상으로 쪼개다', 'division(분할), individual(개인)'],
+                ['negotiation', '협상', 'neg(부정) + ot(여가) + iation: 한가하지 않게 사업상 진지하게 논의함', 'negotiate(협상하다)'],
+                ['similarity', '유사', 'simil(비슷한) + arity: 똑같지는 않지만 많이 닮은 성질', 'similar(비슷한)'],
+                ['metaphor', '은유, 비유', 'meta(넘어) + phor(나르다): 원래 뜻을 넘어서 다른 의미를 전달함', 'metaphorical(은유적인)'],
+                ['effect', '결과, 효과', 'ef(밖으로) + fect(만들다): 어떤 작용에 의해 밖으로 만들어진 것', 'affect(영향을 미치다), effective(효과적인)'],
+                ['elect', '선출하다', 'e(밖으로) + lect(고르다): 여러 명 중 한 명을 밖으로 뽑아냄', 'election(선거), select(선택하다)'],
+                ['availability', '이용도', 'a(~에) + vail(가치) + ability: 원할 때 쓸 수 있는 유효성', 'available(이용 가능한), value(가치)'],
+                ['restoration', '복구, 회복', 're(다시) + stor(세우다) + ation: 망가진 것을 원래대로 다시 세움', 'restore(복구하다), store(저장하다)'],
+                ['press', '누르다, 압박하다', '라틴어 pressare(누르다)에서 유래', 'pressure(압박), express(표현하다)'],
+                ['accuse A of B', 'A를 B의 혐의로 고발하다', 'ac(~에) + cus(이유, 탓) + e: B라는 잘못된 행동을 들어 A를 탓하다', 'excuse(변명하다)'],
+                ['reveal', '폭로하다, 드러내다', 're(반대) + veal(베일): 가려진 베일을 뒤집어 벗기다', 'veil(베일)'],
+                ['reconstruct', '재건하다', 're(다시) + con(함께) + struct(세우다): 부서진 뼈대를 다시 모아 세우다', 'construct(건설하다), structure(구조)'],
+                ['profession', '전문직', 'pro(앞에서) + fess(말하다) + ion: 지식을 공개적으로 선언하는 직업', 'professor(교수), confess(고백하다)'],
+                ['capable', '~할 수 있는', 'cap(잡다) + able: 기회나 일을 꽉 잡을 능력이 있는', 'capacity(능력), capture(잡다)'],
+                ['discourse', '담화, 강연', 'dis(이리저리) + cours(달리다): 생각이 이리저리 오가는 대화', 'course(경로)'],
+                ['refer', '문의하다, 참조하다', 're(다시) + fer(가져오다): 정보를 찾기 위해 다시 그곳으로 가다', 'reference(참조), prefer(선호하다)'],
+                ['injure', '상처를 입히다', 'in(부정) + jur(올바름) + e: 바르지 않게 해를 가하다', 'injury(부상), jury(배심원단)'],
+                ['consequent', '결과로서 일어나는', 'con(함께) + sequ(따르다) + ent: 원인 뒤에 이어서 나타나는', 'consequence(결과), sequence(순서)'],
+                ['hardship', '고난, 곤경', 'hard(어려운) + ship(상태): 삶이 팍팍하고 힘든 상황', 'hard(단단한)'],
+                ['remarkable', '주목할 만한', 're(다시) + mark(표시) + able: 다시 표시할 만큼 돋보이는', 'remark(주목하다), mark(표시)'],
+                ['foreign', '외국의', 'for(바깥) + eign: 자기 영토 밖의', 'foreigner(외국인)'],
+                ['track', '추적하다, 자취', '고대 프랑스어 trac(흔적)에서 유래', 'trace(추적하다)'],
+                ['cognition', '인식, 인지', 'co(완전히) + gn(알다) + ition: 마음속으로 분명히 알아차림', 'recognize(인식하다), ignore(무시하다)'],
+                ['join', '결합하다', '라틴어 jungere(연결하다)에서 유래', 'joint(공동의, 관절)'],
+                ['numerous', '다수의, 많은', 'numer(수) + ous: 숫자가 아주 많은', 'number(숫자)'],
+                ['accusation', '고발, 비난', 'ac(~에) + cus(이유, 탓) + ation: 법적인 탓을 제기하는 것', 'accuse(비난하다), excuse(변명하다)'],
+                ['disperse', '흩어지다, 해산시키다', 'dis(멀리) + spars(뿌리다): 한 곳에 있던 것을 사방으로 흩뿌리다', 'sparse(희박한)'],
+                ['noticeable', '눈에 띄는', 'not(알다) + ice + able: 눈여겨 볼 수 있는', 'notice(알아차리다), note(주목)'],
+                ['biologist', '생물학자', 'bio(생명) + log(학문) + ist: 생명 현상을 연구하는 사람', 'biology(생물학)']
             ],
             12: [
-                ["decoration", "장식", "decor(우아함)+ation", "decorate, decent"],
-                ["detach", "떼어 내다", "de(반대)+tach(붙이다)", "attach, attack"],
-                ["industry", "산업, 공업", "indu(안에)+stru(세우다)+y", "industrious, structure"],
-                ["modernize", "현대화하다", "modern(현대의)+ize", "modern"],
-                ["combine", "결합시키다", "com(함께)+bine(둘)", "combination, binary"],
-                ["implicit", "함축적인, 암시적인", "im(안으로)+plic(접다)+it", "imply, complicate"],
-                ["subordinate", "종속하는, 하급의", "sub(아래)+ordin(순서)+ate", "order, ordinary"],
-                ["reside", "거주하다, 살다", "re(다시)+side(앉다)", "residence, president"],
-                ["modernity", "현대성", "modern(현대의)+ity", "modern"],
-                ["barrier", "장애, 방해", "bar(막대기)+rier", "bar, barricade"],
-                ["relevance", "관련성, 적합성", "re(다시)+lev(가벼운)+ance", "relevant, elevate"],
-                ["attachment", "애착", "at(로)+tach(붙이다)+ment", "attach, detach"],
-                ["frequent", "빈번한", "frequ(가득찬)+ent", "frequency"],
-                ["industrious", "근면한, 열심인", "industry(산업)+ous", "industry"],
-                ["enthusiasm", "열심, 열중", "en(안에)+thu(신)+siasm", "enthusiastic"],
-                ["advantage", "이점, 장점", "ab(부터)+ante(앞으로)", "advance"],
-                ["steadily", "꾸준히", "steady(안정된)+ly", "stead, stand"],
-                ["separate", "분리하다, 가르다", "se(떨어져)+par(준비하다)+ate", "separation, prepare"],
-                ["potentially", "잠재적으로", "potent(힘있는)+ially", "potential, possible"],
-                ["explicitly", "명시적으로", "ex(밖으로)+plic(접다)+itly", "explicit, complicate"],
-                ["expert", "전문가", "ex(밖으로)+pert(시험하다)", "experience, experiment"],
-                ["constant", "꾸준한, 일정한", "con(함께)+st(서다)+ant", "stand, distance"],
-                ["irrelevant", "무관한, 상관없는", "ir(부정)+relevant(관련있는)", "relevant"],
-                ["reinforcer", "강화물", "re(다시)+in+forc(힘)+er", "reinforce, force"],
-                ["take after", "~와 닮다", "take(취하다)+after(뒤를)", "take"],
-                ["weaken", "약하게 하다", "weak(약한)+en", "weak"],
-                ["benefit", "장점, 이익", "bene(좋은)+fit(만들다)", "beneficial, factory"],
-                ["identify", "동일시하다, 확인하다", "ident(동일한)+ify(만들다)", "identity, identical"],
-                ["consultant", "컨설턴트, 고문", "con(함께)+sult(뛰다)+ant", "consult, result"],
-                ["prevalent", "널리 퍼져 있는", "pre(앞에)+val(강하다)+ent", "prevail, value"],
-                ["abundance", "풍부", "ab(강조)+und(물결치다)+ance", "abundant, inundate"],
-                ["impossibility", "불가능성", "im(부정)+possibility(가능성)", "possible"],
-                ["reproduction", "재생, 복제, 번식", "re(다시)+production(생산)", "produce"],
-                ["destruction", "파괴", "de(반대)+struct(세우다)+ion", "destroy, structure"],
-                ["reinforcement", "보강, 강화", "re(다시)+in+forc(힘)+ment", "reinforce, force"],
-                ["hierarchical", "계급 제도의", "hier(신성한)+arch(지배하다)+ical", "hierarchy, monarch"],
-                ["urgently", "급히, 절실하게", "urg(몰아대다)+ently", "urge"],
-                ["ancient", "고대의", "ante(앞에)+ient", "antique"],
-                ["carry out", "~을 실행하다", "carry(나르다)+out(밖으로)", "carry"],
-                ["reciprocal", "상호의", "re(뒤로)+pro(앞으로)+cal", "reciprocate"],
-                ["wealthy", "부유한", "wealth(부)+y", "wealth, well"],
-                ["fortune", "부, 재산, 운", "fort(운)+une", "fortunate"],
-                ["essential", "근본적인, 필수적인", "esse(존재하다)+ential", "essence, absent"],
-                ["inhabitant", "거주자, 서식 동물", "in(안에)+habit(살다)+ant", "inhabit, habit"],
-                ["passionate", "열렬한, 열정적인", "pass(느끼다)+ion+ate", "passion, passive"],
-                ["dominance", "우세, 지배", "domin(지배하다)+ance", "dominate, domain"],
-                ["extensive", "광대한, 넓은", "ex(밖으로)+tens(뻗다)+ive", "extend, tension"],
-                ["confrontation", "직면, 조우", "con(함께)+front(이마)+ation", "confront, front"],
-                ["disapprove", "찬성하지 않다", "dis(반대)+approve(승인하다)", "approve"],
-                ["cause", "야기하다", "라틴어 causa (이유)", "because, excuse"],
-                ["tool", "도구", "고대 영어 tol (도구)", "tooling"],
-                ["dominate", "우세하다, 지배하다", "domin(지배하다)+ate", "dominant, domain"],
-                ["dwell", "거주하다, 살다", "고대 영어 dwellan (머무르다)", "dweller"],
-                ["constructive", "건설적인", "con(함께)+struct(세우다)+ive", "construct, structure"],
-                ["classification", "분류, 유별", "class(계급)+ific+ation", "classify, class"],
-                ["approval", "승인, 찬성", "ap(로)+prov(증명하다)+al", "approve, prove"],
-                ["adolescent", "청소년, 청년기의", "ad(로)+olesc(자라다)+ent", "adult"],
-                ["categorize", "분류하다", "category(범주)+ize", "category"]
+                ['decoration', '장식', 'decor(아름다움, 어울림) + ation: 아름답게 꾸미는 것', 'decorate(장식하다), decent(품위 있는)'],
+                ['detach', '떼어 내다', 'de(반대) + tach(붙이다): 붙어 있던 것을 떼어내다', 'attach(붙이다), contact(접촉)'],
+                ['industry', '산업, 공업, 근면', '라틴어 industria(근면, 노력)에서 유래: 부지런히 일하여 세운 산업', 'industrious(근면한), industrial(산업의)'],
+                ['modernize', '현대화하다', 'modern(현대의) + ize(동사): 현재의 방식에 맞게 바꾸다', 'modern(현대의)'],
+                ['combine', '결합시키다', 'com(함께) + bin(둘): 둘 이상의 것을 하나로 합치다', 'combination(결합)'],
+                ['implicit', '함축적인, 암시적인', 'im(안으로) + plic(접다) + it: 겉으로 드러내지 않고 안으로 접어둔', 'imply(암시하다), explicit(명시적인)'],
+                ['subordinate', '종속하는, 하급의', 'sub(아래에) + ordin(순서) + ate: 순서상 아래쪽에 배치된', 'order(순서, 명령)'],
+                ['reside', '거주하다, 살다', 're(뒤에) + sid(앉다) + e: 한 곳에 자리를 잡고 눌러앉다', 'residence(거주지), resident(거주자)'],
+                ['modernity', '현대성', 'modern(현대의) + ity: 현대적인 성격이나 특징', 'modern(현대의)'],
+                ['barrier', '장애, 방해', 'bar(막대기) + rier: 길을 막기 위해 쳐 놓은 나무 막대기', 'bar(막대기, 술집), barricade(바리케이드)'],
+                ['relevance', '관련성', 're(다시) + lev(가벼운, 올리다) + ance: 가치가 떠오를 만큼 깊이 연관됨', 'relevant(관련된), relieve(경감시키다)'],
+                ['attachment', '애착, 부착', 'at(~에) + tach(붙이다) + ment: 마음이나 물건이 찰싹 붙어 있는 것', 'attach(붙이다), detach(떼어내다)'],
+                ['frequent', '빈번한', '라틴어 frequens(붐비는, 자주 일어나는)에서 유래', 'frequency(빈도)'],
+                ['industrious', '근면한', 'industry(근면) + ous(형용사): 아주 부지런하게 일하는', 'industry(산업, 근면)'],
+                ['enthusiasm', '열정', 'en(안에) + thus(신) + iasm: 내면에 신이 들어와 미친 듯이 열광함', 'enthusiastic(열광적인)'],
+                ['advantage', '이점, 장점', 'ad(~에) + vant(앞에) + age: 남들보다 앞서 있는 유리한 조건', 'advance(전진하다), disadvantage(단점)'],
+                ['steadily', '꾸준히', 'stead(서 있는 자리) + ily: 자리를 지키고 흔들림 없이', 'steady(꾸준한), instead(대신에)'],
+                ['separate', '분리하다', 'se(떨어져) + par(준비하다, 나누다) + ate: 묶인 것을 떼어 놓다', 'separation(분리)'],
+                ['potentially', '잠재적으로', 'potent(힘이 있는) + ially: 겉으론 안 보이지만 속으로 힘을 가진 채', 'potential(잠재력), power(힘)'],
+                ['explicitly', '명확하게', 'ex(밖으로) + plic(접다) + itly: 접혀 있던 것을 밖으로 쫙 펼쳐 보여서', 'explicit(명백한), implicit(암시적인)'],
+                ['expert', '전문가', 'ex(밖으로) + per(시도하다) + t: 밖으로 많이 시도해 보아 경험이 풍부한 사람', 'experience(경험)'],
+                ['constant', '꾸준한, 일정한', 'con(함께) + stant(서 있는): 주변이 변해도 늘 함께 굳게 서 있는', 'constantly(끊임없이), stand(서다)'],
+                ['irrelevant', '무관한', 'ir(부정) + relevant(관련된): 전혀 관련이 없는', 'relevant(관련된)'],
+                ['reinforcer', '강화물', 're(다시) + in(안에) + forc(힘) + er: 다시 힘을 불어넣어 주는 것', 'reinforce(강화하다), force(힘)'],
+                ['take after', '~와 닮다', '조상의 모습이나 성질을 물려받아(take) 뒤를 잇다(after)', 'take(잡다), after(~후에)'],
+                ['weaken', '약하게 하다', 'weak(약한) + en(만들다): 약해지게 만들다', 'weak(약한)'],
+                ['benefit', '이익', 'bene(좋은) + fit(만들다): 나에게 좋게 만들어진 결과', 'beneficial(유익한), factory(공장)'],
+                ['identify', '동일시하다, 확인하다', 'ident(동일한) + ify(만들다): 같은 사람/물건인지 맞추어 보다', 'identity(정체성), identical(동일한)'],
+                ['consultant', '컨설턴트, 고문', 'con(함께) + sult(뛰다) + ant: 함께 머리를 맞대고 뛰어다니며 조언하는 사람', 'consult(상담하다), insult(모욕하다)'],
+                ['prevalent', '널리 퍼져 있는', 'pre(앞에) + val(강하다) + ent: 다른 것보다 앞에서 강하게 세력을 떨치는', 'prevail(만연하다), value(가치)'],
+                ['abundance', '풍부', 'ab(멀리) + und(물결치다) + ance: 물결이 멀리까지 넘쳐흐를 정도로 많은 양', 'abundant(풍부한), surround(둘러싸다)'],
+                ['impossibility', '불가능(성)', 'im(부정) + possib(할 수 있는) + ility: 할 수 없는 상태', 'impossible(불가능한), possible(가능한)'],
+                ['reproduction', '재생, 번식', 're(다시) + pro(앞으로) + duct(이끌다) + ion: 개체를 다시 만들어 냄', 'reproduce(번식하다), product(제품)'],
+                ['destruction', '파괴', 'de(아래로) + struct(세우다) + ion: 세워둔 것을 아래로 허물어버림', 'destroy(파괴하다), structure(구조)'],
+                ['reinforcement', '강화', 're(다시) + in(안에) + forc(힘) + ement: 다시 힘을 안으로 불어넣음', 'reinforce(강화하다), force(힘)'],
+                ['hierarchical', '계급 제도의', 'hier(신성한) + arch(지배자) + ical: 신성한 지배 계급의 순서에 따른', 'hierarchy(계급), monarch(군주)'],
+                ['urgently', '급히', 'urg(몰대다) + ently: 몹시 몰아붙일 정도로 다급하게', 'urgent(긴급한), urge(재촉하다)'],
+                ['ancient', '고대의', 'ante(전에) + ient: 아주 오래전 시대의', 'antique(골동품)'],
+                ['carry out', '~을 실행하다', 'carry(나르다) + out(밖으로): 맡은 바를 끝까지(out) 수행하여 옮기다', 'carry(나르다)'],
+                ['reciprocal', '상호의', 're(뒤로) + pro(앞으로) + cal: 앞으로 주면 뒤로 돌려받는', 'reciprocate(화답하다)'],
+                ['wealthy', '부유한', 'wealth(부, 재산) + y(형용사): 재산이 많은', 'wealth(부)'],
+                ['fortune', '부, 재산, 운', '라틴어 fortuna(행운)에서 유래: 운이 좋아 얻은 큰 재산', 'fortunate(운 좋은)'],
+                ['essential', '필수적인', 'ess(존재하다) + ential: 존재 자체에 반드시 필요한', 'essence(본질)'],
+                ['inhabitant', '거주자', 'in(안에) + habit(살다) + ant: 특정 장소 안에 사는 사람이나 동물', 'inhabit(거주하다), habit(습관)'],
+                ['passionate', '열정적인', 'pass(감정, 고통) + ion + ate: 속에서 감정이 뜨겁게 끓어오르는', 'passion(열정), passive(수동적인)'],
+                ['dominance', '우세, 지배', 'domin(주인) + ance: 주인으로서 세력을 떨치는 힘', 'dominate(지배하다)'],
+                ['extensive', '광대한, 넓은', 'ex(밖으로) + tens(뻗다) + ive: 바깥으로 멀리까지 쭉 뻗은', 'extend(연장하다), tense(팽팽한)'],
+                ['confrontation', '직면, 조우', 'con(함께) + front(이마, 앞) + ation: 서로 이마를 맞대고 팽팽하게 맞섬', 'confront(직면하다), front(앞)'],
+                ['disapprove', '찬성하지 않다', 'dis(반대) + approve(승인하다): 좋지 않다고 거부하다', 'approve(승인하다), prove(증명하다)'],
+                ['cause', '야기하다, 원인', '라틴어 causa(이유)에서 유래', 'because(~때문에)'],
+                ['tool', '도구', '고대 영어 tol(도구, 무기)에서 유래', 'toolkit(도구 상자)'],
+                ['dominate', '지배하다', 'domin(주인) + ate: 주인처럼 다스리다', 'dominant(지배적인)'],
+                ['dwell', '거주하다', '고대 영어 dwellan(머무르다, 길을 잃다)에서 유래', 'dweller(거주자)'],
+                ['constructive', '건설적인', 'con(함께) + struct(세우다) + ive: 무언가를 세우고 발전시키는 데 도움이 되는', 'construct(건설하다), structure(구조)'],
+                ['classification', '분류', 'class(계층) + ification: 비슷한 종류끼리 등급을 나누어 묶는 것', 'classify(분류하다), class(반, 계급)'],
+                ['approval', '승인, 찬성', 'ap(~로) + prov(증명하다, 좋게 보다) + al: 좋다고 인정하여 허락함', 'approve(승인하다), prove(증명하다)'],
+                ['adolescent', '청소년', 'ad(~로) + olesc(자라다) + ent: 어른으로 자라나고 있는 시기의 사람', 'adult(어른 - 완전히 자란)'],
+                ['categorize', '분류하다', 'category(범주) + ize: 비슷한 성격을 가진 범주로 나누다', 'category(범주)']
             ],
             13: [
-                ["faith", "신념, 믿음", "라틴어 fides(믿음)", "faithful, confide"],
-                ["fascinate", "매혹하다", "fascin(마법)+ate", "fascination"],
-                ["impulsive", "충동적인", "im(안으로)+puls(밀다)+ive", "impulse, pulse"],
-                ["bear", "참다", "고대 영어 beran(나르다)", "burden, birth"],
-                ["fascinating", "매혹적인", "fascinate(매혹하다)+ing", "fascinate"],
-                ["offense", "범죄, 모욕", "ob(에 대항해)+fens(치다)+e", "offend, defend"],
-                ["applaud", "박수갈채하다", "ap(로)+plaud(치다)", "applause, explode"],
-                ["sympathy", "동정, 공감", "sym(함께)+path(느끼다)+y", "sympathize, pathetic"],
-                ["envious", "샘내는, 부러워하는", "envy(부러움)+ous", "envy"],
-                ["eagerly", "간절히, 열심히", "eager(열망하는)+ly", "eager"],
-                ["empathize", "공감하다", "em(안에)+path(느끼다)+ize", "empathy, pathetic"],
-                ["astonishing", "놀라운", "ex(밖으로)+ton(천둥)+ishing", "astonish, stun"],
-                ["arrogance", "거만, 불손", "ar(로)+rog(요구하다)+ance", "arrogant"],
-                ["glimpse", "잠깐 보다, 언뜻 봄", "고대 영어 glimsian(빛나다)", "gleam"],
-                ["frustrate", "좌절시키다", "frustr(헛된)+ate", "frustration"],
-                ["endurance", "인내", "en(만들다)+dur(단단한)+ance", "endure, during"],
-                ["modest", "겸손한, 삼가는", "mod(척도)+est", "modesty, moderate"],
-                ["awaken", "깨우다", "a(상태)+wake(깨다)+en", "awake"],
-                ["ridicule", "조롱, 비웃다", "rid(웃다)+icule", "ridiculous"],
-                ["anticipation", "기대, 예상", "anti(미리)+cip(잡다)+ation", "anticipate, accept"],
-                ["delightful", "즐거운", "de(강조)+light(유혹하다)+ful", "delight, delicious"],
-                ["insult", "모욕하다", "in(안에)+sult(뛰다)", "result, consult"],
-                ["creep", "기어가다", "고대 영어 creopan(기다)", "creepy"],
-                ["compassionate", "동정하는", "com(함께)+pass(느끼다)+ionate", "compassion, passion"],
-                ["irresponsible", "무책임한", "ir(부정)+responsible(책임있는)", "responsible"],
-                ["sincerity", "성실, 정직", "sincere(성실한)+ity", "sincere"],
-                ["hesitation", "주저, 망설임", "hesit(달라붙다)+ation", "hesitate, adhere"],
-                ["irritated", "짜증이 난", "irrit(자극하다)+ated", "irritate"],
-                ["jealousy", "질투, 시기", "jealous(질투하는)+y", "jealous"],
-                ["resentment", "분개, 원한", "re(다시)+sent(느끼다)+ment", "resent, sense"],
-                ["offensive", "모욕적인, 불쾌한", "offend(불쾌하게 하다)+ive", "offend, defend"],
-                ["irritation", "짜증", "irrit(자극하다)+ation", "irritate"],
-                ["depress", "우울하게 하다", "de(아래로)+press(누르다)", "depression, press"],
-                ["generosity", "관대", "gener(종족/혈통)+osity", "generous, generate"],
-                ["awkwardly", "어색하게", "awkward(어색한)+ly", "awkward"],
-                ["frankly", "솔직하게", "frank(솔직한)+ly", "frank"],
-                ["sincerely", "진심으로", "sincere(진심의)+ly", "sincere"],
-                ["confidence", "자신감, 신뢰", "con(완전히)+fid(믿다)+ence", "confident, faith"],
-                ["expect", "기대하다", "ex(밖으로)+spect(보다)", "expectation, inspect"],
-                ["humiliation", "굴욕, 수치", "hum(땅)+ili+ation", "humiliate, humble"],
-                ["responsibility", "책임, 책무", "re(뒤로)+spons(약속하다)+ibility", "responsible, sponsor"],
-                ["willing", "기꺼이 ~하는", "will(의지)+ing", "will"],
-                ["resentful", "분개한", "resent(분개하다)+ful", "resentment"],
-                ["astonish", "놀라게 하다", "ex(밖으로)+ton(천둥)+ish", "astonishing, stun"],
-                ["frustration", "좌절", "frustrate(좌절시키다)+ion", "frustrate"]
+                ['faith', '신념, 믿음', '라틴어 fides(믿음)에서 유래', 'faithful(충실한), confide(털어놓다)'],
+                ['fascinate', '매혹하다', '라틴어 fascinum(주문, 마법)에서 유래: 마법에 걸린 듯 마음을 빼앗다', 'fascinating(매혹적인)'],
+                ['impulsive', '충동적인', 'im(안으로) + puls(밀다) + ive: 안에서부터 무언가 확 밀어붙이는', 'impulse(충동), pulse(맥박)'],
+                ['bear', '참다, 낳다', '고대 영어 beran(나르다, 지탱하다)에서 유래: 무거운 짐을 견디다', 'burden(짐)'],
+                ['fascinating', '매혹적인', 'fascinate(매혹하다) + ing: 마음을 완전히 빼앗아 버리는', 'fascinate(매혹하다)'],
+                ['offense', '모욕, 범죄', 'ob(~에 맞서) + fens(치다) + e: 규정이나 사람의 감정을 세게 침', 'offend(불쾌하게 하다), defend(방어하다)'],
+                ['applaud', '박수갈채하다', 'ap(~에) + plaud(손뼉 치다): 손뼉을 쳐서 성원하다', 'applause(박수갈채), explode(폭발하다 - 손뼉쳐 쫓아내다)'],
+                ['sympathy', '동정, 공감', 'sym(함께) + path(감정) + y: 남의 감정을 똑같이 함께 느낌', 'sympathize(공감하다), apathy(반감)'],
+                ['envious', '부러워하는', 'in(안으로) + vi(보다) + ous: 속으로 뚫어지게 보며 시기하는', 'envy(부러워하다), vision(시야)'],
+                ['eagerly', '간절히, 열심히', 'eager(열망하는) + ly: 몹시 원하여', 'eager(간절히 바라는)'],
+                ['empathize', '공감하다', 'em(안으로) + path(감정) + ize: 남의 마음속으로 들어가 같이 느끼다', 'empathy(공감), sympathy(동정)'],
+                ['astonishing', '놀라운', 'astonish(놀라게 하다) + ing: 깜짝 놀랄 만한', 'astonish(깜짝 놀라게 하다)'],
+                ['arrogance', '거만, 불손', 'ar(~에) + rog(요구하다) + ance: 자기에게만 권리가 있다고 오만하게 요구함', 'arrogant(거만한), interrogate(심문하다)'],
+                ['glimpse', '잠깐 보다, 언뜻 봄', '고대 영어 glim(빛나다)에서 유래: 빛이 스쳐가듯 짧게 봄', 'glimmer(깜박이는 빛)'],
+                ['frustrate', '좌절시키다', '라틴어 frustra(헛되이)에서 유래: 노력을 헛수고로 만들다', 'frustration(좌절)'],
+                ['endurance', '인내', 'en(만들다) + dur(지속하다) + ance: 끝까지 지속하며 버티어 내는 힘', 'endure(참다), duration(지속 기간)'],
+                ['modest', '겸손한, 알맞은', 'mod(척도, 기준) + est: 정도를 벗어나지 않고 분수에 맞게 행동하는', 'modesty(겸손), mode(방식)'],
+                ['awaken', '깨우다', 'awake(깨어 있는) + en(만들다): 잠에서 깨어나게 만들다', 'wake(깨다)'],
+                ['ridicule', '조롱, 비웃다', 'rid(웃다) + icule: 상대를 향해 비꼬며 웃다', 'ridiculous(우스꽝스러운)'],
+                ['anticipation', '기대, 예상', 'anti(미리) + cip(잡다) + ation: 일어날 일을 미리 마음속에 잡아둠', 'anticipate(예상하다), participate(참여하다)'],
+                ['delightful', '즐거운', 'delight(기쁨) + ful: 기쁨이 가득 차 마음에 쏙 드는', 'delight(기쁘게 하다), light(가벼운, 빛)'],
+                ['insult', '모욕하다', 'in(안으로) + sult(뛰다): 사람의 면전에 대고 뛰어올라 모욕을 주다', 'result(결과), consult(상담하다)'],
+                ['creep', '기어가다', '고대 영어 creopan(기다)에서 유래: 살금살금 엎드려 기다', 'creepy(오싹한)'],
+                ['compassionate', '동정하는', 'com(함께) + pass(감정, 고통) + ionate: 남의 고통을 함께 나누어 느끼는', 'compassion(동정), passion(열정)'],
+                ['irresponsible', '무책임한', 'ir(부정) + respond(응답하다) + ible: 자기가 한 일에 응답(책임)할 수 없는', 'responsible(책임감 있는)'],
+                ['sincerity', '성실, 정직', 'sincere(진실된) + ity: 가식 없이 참된 성품', 'sincere(진심의)'],
+                ['hesitation', '주저, 망설임', 'hesit(달라붙다) + ation: 발이 땅에 붙은 듯 앞으로 나아가지 못하고 주저함', 'hesitate(망설이다), adhere(들러붙다)'],
+                ['irritated', '짜증이 난', 'irritate(짜증나게 하다) + ed: 자극을 받아 화가 난', 'irritate(짜증나게 하다)'],
+                ['jealousy', '질투, 시기', 'jealous(질투하는) + y: 남의 것을 몹시 부러워하고 시기하는 마음', 'jealous(질투하는), zeal(열정)'],
+                ['resentment', '분개, 원한', 're(다시) + sent(느끼다) + ment: 기분 나쁜 일을 계속 다시 떠올리며 화를 냄', 'resent(분개하다), sense(감각)'],
+                ['offensive', '모욕적인, 불쾌한', 'ob(~에 맞서) + fens(치다) + ive: 기분을 거슬리게 세게 치는', 'offend(기분 상하게 하다), defend(방어하다)'],
+                ['irritation', '짜증, 자극', 'irritate(자극하다) + ion: 신경을 긁어 짜증나게 하는 것', 'irritate(짜증나게 하다)'],
+                ['depress', '우울하게 하다, 침체시키다', 'de(아래로) + press(누르다): 기분이나 경기를 밑바닥으로 내리누르다', 'depression(우울증), press(누르다)'],
+                ['generosity', '관대', 'gener(종족, 혈통) + osity: 좋은 혈통의 사람처럼 너그럽게 베푸는 성품', 'generous(관대한), general(일반적인)'],
+                ['awkwardly', '서투르게', 'awk(거꾸로) + ward(방향) + ly: 손발이 거꾸로 된 듯 어색하게', 'awkward(어색한)'],
+                ['frankly', '솔직하게', 'frank(자유로운, 숨김없는) + ly: 숨기는 것 없이 시원하게', 'frank(솔직한)'],
+                ['sincerely', '진심으로', 'sincere(진실된) + ly: 꾸밈이나 거짓 없이 참되게', 'sincere(진실된)'],
+                ['confidence', '자신감', 'con(완전히) + fid(믿다) + ence: 자기 자신을 온전히 믿는 마음', 'confident(자신 있는), faith(믿음)'],
+                ['expect', '기대하다', 'ex(밖으로) + spect(보다): 좋은 결과가 밖으로 나오기를 내다보다', 'expectation(기대), inspect(조사하다)'],
+                ['humiliation', '굴욕, 수치', 'hum(땅) + iliation: 사람을 땅바닥으로 끌어내려 창피를 줌', 'humiliate(굴욕감을 주다), humble(겸손한, 비천한)'],
+                ['responsibility', '책임', 'respond(응답하다) + ibility: 일의 결과에 대해 대답할 의무', 'responsible(책임감 있는)'],
+                ['willing', '기꺼이 ~하는', 'will(의지) + ing: 내 의지를 가지고 자발적으로 하려는', 'will(의지, ~할 것이다)'],
+                ['resentful', '분개한', 're(다시) + sent(느끼다) + ful: 기분 나빴던 것을 계속 다시 느끼며 화내는', 'resent(분개하다)'],
+                ['astonish', '놀라게 하다', 'ex(밖으로) + ton(번개 치다) + ish: 번개가 친 듯 몹시 놀라게 하다', 'astonishing(놀라운)'],
+                ['frustration', '좌절', 'frustrate(좌절시키다) + ion: 기대가 무너져 실망한 상태', 'frustrate(좌절시키다)']
             ],
             14: [
-                ["strategic", "전략적인", "strateg(군대지휘관)+ic", "strategy"],
-                ["complication", "복잡, 합병증", "com(함께)+plic(접다)+ation", "complicate, imply"],
-                ["residence", "거주지", "re(다시)+sid(앉다)+ence", "reside, president"],
-                ["trade", "교환하다, 거래하다", "고대 독일어 trada(발자국/길)", "tradition"],
-                ["unfamiliar", "생소한, 낯선", "un(부정)+familiar(친숙한)", "familiar, family"],
-                ["attend", "참석하다, 시중들다", "at(로)+tend(뻗다)", "attention, extend"],
-                ["challenging", "도전적인", "challenge(도전)+ing", "challenge"],
-                ["negotiator", "협상자", "negotiate(협상하다)+or", "negotiate"],
-                ["consequence", "결과", "con(함께)+sequ(따르다)+ence", "consequent, sequence"],
-                ["distant", "먼, 떨어진", "dis(멀리)+st(서다)+ant", "distance, stand"],
-                ["reason", "이유, 동기", "라틴어 ratio(계산)", "reasonable, rate"],
-                ["be familiar with", "~에 익숙하다", "familiar(친숙한)", "familiar"],
-                ["occupy", "차지하다, 전념하다", "ob(대하여)+cup(잡다)+y", "occupation, capture"],
-                ["inducement", "유인, 동기, 자극", "in(안으로)+duc(이끌다)+ement", "induce, produce"],
-                ["security", "보안, 안전", "se(떨어져)+cur(돌보다)+ity", "secure, cure"],
-                ["complex", "복잡한, 복합의", "com(함께)+plex(접다)", "complicate, perplex"],
-                ["excess", "초과, 초과한", "ex(밖으로)+cess(가다)", "excessive, access"],
-                ["negotiate", "협상하다", "neg(부정)+otium(여가)+ate", "negotiation"],
-                ["isolated", "외딴, 고립된", "insul(섬)+ated", "isolate, peninsula"],
-                ["collaborative", "협력적인", "col(함께)+labor(노동)+ative", "collaborate, labor"],
-                ["certify", "증명하다", "cert(확실한)+ify(만들다)", "certain, certificate"],
-                ["familiarity", "익숙함, 친근함", "familiar(친숙한)+ity", "familiar"],
-                ["dweller", "거주자, 주민", "dwell(거주하다)+er", "dwell"],
-                ["urbanize", "도시화하다", "urb(도시)+an+ize", "urban, suburb"],
-                ["reside", "거주하다, 속하다", "re(다시)+sid(앉다)+e", "residence, president"],
-                ["miraculous", "기적적인", "mir(놀라다)+aculous", "miracle, admire"],
-                ["coworker", "동료, 협력자", "co(함께)+work(일하다)+er", "work"],
-                ["suburban", "교외의", "sub(가까이)+urb(도시)+an", "suburb, urban"],
-                ["routinely", "일상적으로", "routine(일상)+ly", "routine, route"],
-                ["insecure", "불안전한, 불안정한", "in(부정)+secure(안전한)", "secure, cure"],
-                ["withdrawal", "인출, 철회", "with(뒤로)+draw(끌다)+al", "withdraw, draw"],
-                ["reaction", "반응, 반작용", "re(다시/반대로)+act(행동)+ion", "react, action"],
-                ["chiefly", "주로", "chief(우두머리의)+ly", "chief, achieve"],
-                ["rob", "빼앗다, 강탈하다", "고대 프랑스어 rober(강탈하다)", "robber, robe"],
-                ["deprivation", "박탈, 상실", "de(아래로/완전히)+priv(빼앗다)+ation", "deprive, private"],
-                ["attendance", "출석", "at(로)+tend(뻗다)+ance", "attend, extend"],
-                ["collaboration", "협력, 공동 작업", "col(함께)+labor(노동)+ation", "collaborate, labor"],
-                ["complicate", "복잡하게 하다", "com(함께)+plic(접다)+ate", "complication, imply"],
-                ["adventurous", "모험적인", "ad(로)+vent(오다)+urous", "adventure, prevent"],
-                ["excessive", "지나친, 과도한", "ex(밖으로)+cess(가다)+ive", "excess, access"],
-                ["challenger", "도전자", "challenge(도전)+er", "challenge"],
-                ["supervisor", "감독관", "super(위에서)+vis(보다)+or", "supervise, vision"],
-                ["direct", "감독하다, 지휘하다", "di(멀리/따로)+rect(똑바른)", "direction, correct"],
-                ["intimate", "친밀한, 친숙한", "intim(가장 깊은 곳)+ate", "intimacy"],
-                ["proceed", "계속하다, 나아가다", "pro(앞으로)+ceed(가다)", "process, succeed"],
-                ["deprive A of B", "A에게서 B를 박탈하다", "de(완전히)+priv(빼앗다)", "deprive, private"],
-                ["specialization", "전문화", "special(특별한)+ization", "specialize, special"]
+                ['strategic', '전략적인', 'strateg(장군, 전략) + ic: 장군처럼 큰 판을 짜고 계획하는', 'strategy(전략)'],
+                ['complication', '복잡, 합병증', 'com(함께) + plic(접다) + ation: 여러 개가 한데 접혀 엉켜있는 상태', 'complicate(복잡하게 하다)'],
+                ['residence', '거주지', 're(뒤에) + sid(앉다) + ence: 한 곳에 눌러앉아 사는 곳', 'reside(거주하다), president(대통령 - 앞에 앉은 사람)'],
+                ['trade', '거래하다, 무역', '고대 영어 tredan(발자국, 밟다)에서 유래: 서로 오가며 교환함', 'tradition(전통)'],
+                ['unfamiliar', '생소한, 낯선', 'un(부정) + famili(가족) + ar: 한 가족처럼 친숙하지 않은', 'familiar(친숙한), family(가족)'],
+                ['attend', '참석하다', 'at(~에) + tend(뻗다): 어떤 곳으로 마음이나 발길을 뻗다', 'attention(주의), extend(연장하다)'],
+                ['challenging', '도전적인, 힘든', 'challenge(도전하다) + ing: 내 능력을 시험할 만큼 만만치 않은', 'challenge(도전)'],
+                ['negotiator', '협상자', 'neg(부정) + ot(여가) + iator: 여가를 반납하고 사업상 진지하게 논의하는 사람', 'negotiate(협상하다)'],
+                ['consequence', '결과', 'con(함께) + sequ(따르다) + ence: 어떤 원인에 이어서 뒤따라 발생한 것', 'consequent(결과적인), sequence(순서)'],
+                ['distant', '먼', 'dis(멀리) + stant(서 있는): 멀리 떨어져 있는', 'distance(거리), stand(서다)'],
+                ['reason', '이유, 이성', '라틴어 ratio(계산, 판단)에서 유래: 이치에 맞게 판단하는 근거', 'reasonable(합리적인), rate(비율)'],
+                ['be familiar with', '~에 익숙하다', '가족(family)처럼 가깝게 알고 지내다', 'familiar(친숙한)'],
+                ['occupy', '차지하다', 'ob(~에 맞서) + cap(잡다) + y: 앞에 가서 꽉 쥐고 점령하다', 'occupation(직업, 점령), capture(잡다)'],
+                ['inducement', '유인, 동기', 'in(안으로) + duc(이끌다) + ement: 마음을 움직이도록 안으로 끌어당김', 'induce(유도하다), produce(생산하다)'],
+                ['security', '보안, 안전', 'se(떨어져) + cur(걱정) + ity: 걱정이나 근심에서 벗어나 안전한 상태', 'secure(안전한), cure(치료)'],
+                ['complex', '복잡한, 복합의', 'com(함께) + plex(접다): 여러 개가 한데 접혀 있어 풀기 어려운', 'complicate(복잡하게 하다)'],
+                ['excess', '초과', 'ex(밖으로) + cess(가다): 정해진 선을 밖으로 넘어감', 'exceed(초과하다), access(접근)'],
+                ['negotiate', '협상하다', 'neg(부정) + ot(여가) + iate: 한가롭게 있지 않고 사업적 문제를 진지하게 타협하다', 'negotiation(협상)'],
+                ['isolated', '고립된', 'isol(섬) + ated: 섬처럼 홀로 떨어져 있는', 'isolate(고립시키다), island(섬)'],
+                ['collaborative', '협력적인', 'col(함께) + labor(노동) + ative: 여러 명이 함께 일하고 돕는', 'collaborate(협력하다), labor(노동)'],
+                ['certify', '증명하다', 'cert(확실한) + ify(만들다): 틀림없이 맞다고 확실하게 만들어 주다', 'certain(확실한), certificate(증명서)'],
+                ['familiarity', '익숙함', 'famili(가족) + arity: 가족처럼 서로 잘 알고 친근한 성질', 'familiar(친숙한), family(가족)'],
+                ['dweller', '거주자', 'dwell(살다) + er(사람): 어떤 곳에 머물러 사는 사람', 'dwell(거주하다)'],
+                ['urbanize', '도시화하다', 'urb(도시) + anize: 도시처럼 변하게 만들다', 'urban(도시의), suburb(교외)'],
+                ['reside', '거주하다', 're(뒤에, 계속) + sid(앉다) + e: 한 곳에 계속 앉아 머물다', 'residence(거주지), president(대통령)'],
+                ['miraculous', '기적적인', 'mir(놀라다) + aculous: 보고 몹시 놀랄 만큼 신기한', 'miracle(기적), admire(감탄하다)'],
+                ['coworker', '동료', 'co(함께) + work(일하다) + er(사람): 같이 일하는 사람', 'work(일하다)'],
+                ['suburban', '교외의', 'sub(가까이, 아래) + urb(도시) + an: 중심 도시 바로 주변에 있는', 'suburb(교외), urban(도시의)'],
+                ['routinely', '일상적으로', 'route(길) + inely: 정해진 길을 가듯이 매일 반복적으로', 'routine(일과)'],
+                ['insecure', '불안전한', 'in(부정) + se(떨어져) + cur(걱정) + e: 근심에서 벗어나지 못해 불안한', 'secure(안전한), cure(치료)'],
+                ['withdrawal', '인출, 철수', 'with(뒤로) + draw(당기다) + al: 뒤로 확 끌어당겨 빼버림', 'withdraw(철수하다), draw(그리다, 당기다)'],
+                ['reaction', '반응', 're(반대로) + act(행동하다) + ion: 어떤 자극에 대해 반대로 행동을 보임', 'react(반응하다), action(행동)'],
+                ['chiefly', '주로', 'chief(우두머리, 주요한) + ly: 가장 중요하게, 대개', 'chief(우두머리)'],
+                ['rob', '빼앗다', '고대 게르만어 raubon(약탈하다)에서 유래', 'robber(강도)'],
+                ['deprivation', '박탈', 'de(완전히) + priv(떼어놓다) + ation: 가진 것을 완전히 떼어내어 빼앗음', 'deprive(박탈하다), private(사적인)'],
+                ['attendance', '출석', 'at(~에) + tend(뻗다) + ance: 특정 장소로 발걸음을 뻗어 감', 'attend(참석하다), attention(주의)'],
+                ['collaboration', '협력', 'col(함께) + labor(노동) + ation: 공동의 목표를 위해 함께 일함', 'collaborate(협력하다), labor(노동)'],
+                ['complicate', '복잡하게 하다', 'com(함께) + plic(접다) + ate: 여러 개를 겹치고 꼬이게 접다', 'complicated(복잡한), apply(적용하다)'],
+                ['adventurous', '모험적인', 'ad(~에) + vent(오다) + urous: 위험이 다가와도 과감히 나아가는', 'adventure(모험), prevent(예방하다)'],
+                ['excessive', '과도한', 'ex(밖으로) + cess(가다) + ive: 적정선을 넘어 밖으로 지나치게 간', 'excess(초과), exceed(초과하다)'],
+                ['challenger', '도전자', 'challenge(도전하다) + er(사람): 시합이나 대결을 거는 사람', 'challenge(도전)'],
+                ['supervisor', '감독관', 'super(위에) + vis(보다) + or: 높은 곳에서 전체를 지켜보고 관리하는 사람', 'supervise(감독하다), vision(시야)'],
+                ['direct', '감독하다, 직접의', 'di(떨어져) + rect(똑바른): 여러 방향에서 똑바로 가도록 지휘하다', 'direction(방향), erect(똑바로 선)'],
+                ['intimate', '친밀한', 'int(안에) + im(최상급) + ate: 마음 가장 깊은 곳에 둘 만큼 친한', 'interior(내부의)'],
+                ['proceed', '나아가다, 진행하다', 'pro(앞으로) + ceed(가다): 멈추지 않고 앞으로 계속 가다', 'process(과정), succeed(성공하다)'],
+                ['deprive A of B', 'A에게서 B를 박탈하다', 'de(완전히) + priv(떼어놓다): A에게서 B를 완전히 분리시켜 뺏다', 'private(사적인)'],
+                ['specialization', '전문화', 'special(특별한) + ization: 한 분야만 특별하고 깊게 파고드는 것', 'special(특별한), specific(구체적인)']
             ],
             15: [
-                ["permit", "허락하다, 허용하다", "per(완전히)+mit(보내다)", "permission, submit"],
-                ["distribution", "분배, 분포", "dis(따로)+tribut(할당하다)+ion", "distribute, tribute"],
-                ["democratic", "민주주의의", "demo(민중)+crat(지배하다)+ic", "democracy"],
-                ["regional", "지역의, 지방의", "reg(통치하다)+ion+al", "region, regular"],
-                ["domination", "지배, 통치", "domin(지배하다)+ation", "dominate, domain"],
-                ["refugee", "피난자, 망명자", "re(뒤로)+fug(도망치다)+ee", "refuge, fugitive"],
-                ["promotion", "승진, 조장, 촉진", "pro(앞으로)+mot(움직이다)+ion", "promote, motion"],
-                ["gradual", "점차적인", "grad(걸음)+ual", "grade, progress"],
-                ["governor", "주지사", "govern(통치하다)+or", "government"],
-                ["industrialization", "산업화", "industry(산업)+al+ization", "industry"],
-                ["emigration", "이민(출국)", "e(밖으로)+migr(이동하다)+ation", "emigrate, migrate"],
-                ["immigrate", "이주해 오다", "im(안으로)+migr(이동하다)+ate", "immigration, migrate"],
-                ["foreign", "외국의", "for(밖의)+eign", "foreigner"],
-                ["government", "정부", "govern(통치하다)+ment", "governor"],
-                ["disobey", "따르지 않다, 어기다", "dis(반대)+obey(순종하다)", "obey"],
-                ["asset", "재산, 자산", "ad(로)+satis(충분한)", "satisfy"],
-                ["authorize", "인가하다, 위임하다", "author(권위자)+ize", "authority"],
-                ["diplomacy", "외교(술)", "di(둘)+plo(접다)+macy", "diplomat, diploma"],
-                ["radically", "급진적으로", "radic(뿌리)+ally", "radical, radish"],
-                ["forbid", "금(지)하다", "for(멀리)+bid(명령하다)", "forbidden"],
-                ["diplomatic", "외교의", "diploma(외교문서)+tic", "diplomat"],
-                ["equivalently", "동등하게", "equi(같은)+val(가치있는)+ently", "equivalent, equal"],
-                ["industry", "산업", "indu(안에)+stru(세우다)+y", "industrial, structure"],
-                ["justification", "정당화", "just(올바른)+ific+ation", "justify, justice"],
-                ["administer", "관리하다, 운영하다", "ad(로)+minister(봉사하다)", "administration, minister"],
-                ["merchandise", "상품, 제품", "merch(장사하다)+andise", "merchant, commerce"],
-                ["refundable", "환불 가능한", "re(다시)+fund(붓다)+able", "refund, confuse"],
-                ["dominant", "우세한", "domin(지배하다)+ant", "dominate, domain"],
-                ["argue", "논쟁하다, 주장하다", "argu(명확히 하다)+e", "argument"],
-                ["suspicion", "의심, 혐의", "sus(아래서)+spic(보다)+ion", "suspect, inspect"],
-                ["prioritize", "우선순위를 매기다", "prior(이전의)+itize", "priority, prior"],
-                ["immigrant", "이주민(입국)", "im(안으로)+migr(이동하다)+ant", "immigrate, migrate"],
-                ["prior", "앞의, 앞선", "라틴어 prior(이전의)", "priority"],
-                ["violation", "위반", "viol(힘)+ation", "violate, violent"],
-                ["suspicious", "의심스러운", "sus(아래서)+spic(보다)+ious", "suspect, inspect"],
-                ["invade", "침해하다, 침략하다", "in(안으로)+vad(가다)+e", "invasion, evade"],
-                ["execute", "실행하다, 사형 집행하다", "ex(밖으로)+secut(따르다)+e", "execution, sequence"]
+                ['permit', '허락하다, 허용하다', 'per(완전히) + mit(보내다): 통과하도록 온전히 보내주다', 'permission(허가), submit(제출하다)'],
+                ['distribution', '분배, 분포', 'dis(멀리) + tribut(주다) + ion: 이리저리 멀리 나누어 주다', 'distribute(분배하다), contribute(기여하다)'],
+                ['democratic', '민주주의의', 'demo(국민) + crat(지배하다) + ic: 국민이 지배하는', 'democracy(민주주의), autocrat(독재자)'],
+                ['regional', '지역의', 'reg(다스리다) + ional: 다스리는 구역에 관련된', 'region(지역), regulate(규제하다)'],
+                ['domination', '지배, 통치', 'domin(주인) + ation: 주인으로서 권력을 행사함', 'dominate(지배하다), predominant(우세한)'],
+                ['refugee', '피난자', 're(뒤로) + fug(도망치다) + ee(사람): 위험을 피해 뒤로 도망쳐 온 사람', 'refuge(피난처), fugitive(도망자)'],
+                ['promotion', '승진, 촉진', 'pro(앞으로) + mot(움직이다) + ion: 앞으로 더 나아가게 밀어줌', 'promote(촉진하다), motion(움직임)'],
+                ['gradual', '점차적인', 'grad(걸음, 단계) + ual: 한 걸음씩 단계를 밟아 나아가는', 'grade(등급), progress(진보)'],
+                ['governor', '주지사', 'govern(다스리다) + or(사람): 특정 구역을 통치하는 사람', 'government(정부)'],
+                ['industrialization', '산업화', 'industry(산업) + ization: 산업을 발전시키고 체계를 갖추는 과정', 'industry(산업)'],
+                ['emigration', '이민 (출국)', 'e(밖으로) + migr(이동하다) + ation: 자기 나라 밖으로 이동해 감', 'emigrate(이민 가다), migrate(이동하다)'],
+                ['immigrate', '이민 오다 (입국)', 'im(안으로) + migr(이동하다) + ate: 타국에서 내 나라 안으로 들어옴', 'immigration(이민), migrate(이동하다)'],
+                ['foreign', '외국의', 'for(바깥) + eign: 자기 영토나 문 밖의', 'foreigner(외국인), door(문)'],
+                ['government', '정부', 'govern(다스리다) + ment: 국가나 국민을 다스리는 기관', 'govern(다스리다)'],
+                ['disobey', '따르지 않다, 어기다', 'dis(반대) + obey(복종하다): 명령을 듣지 않고 거역하다', 'obey(복종하다)'],
+                ['asset', '재산, 자산', 'ad(~에) + sat(충분한): 빚을 갚기에 충분할 만큼 가진 것', 'satisfy(만족시키다)'],
+                ['authorize', '인가하다', 'author(권위자, 저자) + ize: 권위를 주어 합법적으로 허락하다', 'authority(권위)'],
+                ['diplomacy', '외교(술)', 'di(둘) + plo(접다) + macy: 두 번 접힌 공식 문서를 들고 협상하는 것', 'diplomat(외교관), complex(복잡한)'],
+                ['radically', '급진적으로', 'radic(뿌리) + ally: 뿌리부터 완전히 뒤집을 정도로', 'radical(급진적인, 뿌리의), radish(무)'],
+                ['forbid', '금지하다', 'for(멀리) + bid(명령하다): 하지 못하게 멀리 떨어뜨려 놓다', 'bid(입찰하다)'],
+                ['diplomatic', '외교의', 'diplomat(외교관) + ic: 국가 간의 협상이나 관계에 관련된', 'diplomacy(외교)'],
+                ['equivalently', '동등하게', 'equ(같은) + val(가치) + ently: 똑같은 가치를 지니도록', 'equivalent(동등한), equal(같은)'],
+                ['industry', '산업', '라틴어 industria(근면, 노력)에서 유래: 부지런히 세운 사업', 'industrial(산업의), industrious(근면한)'],
+                ['justification', '정당화', 'just(올바른) + ification: 올바르고 이치에 맞다고 증명하는 것', 'justify(정당화하다), justice(정의)'],
+                ['administer', '관리하다', 'ad(~에) + minister(봉사하다, 장관): 방향을 잡고 조직을 위해 봉사/관리하다', 'administration(관리), minister(장관)'],
+                ['merchandise', '상품, 제품', 'merch(장사하다) + andise: 장사를 위해 사고파는 물건', 'merchant(상인), commerce(상업)'],
+                ['refundable', '환불 가능한', 're(뒤로) + fund(붓다) + able: 낸 돈을 다시 뒤로 부어 받을 수 있는', 'refund(환불), confuse(혼동하다)'],
+                ['dominant', '우세한', 'domin(주인) + ant: 주인처럼 강하게 지배하는', 'dominate(지배하다)'],
+                ['argue', '논쟁하다', '라틴어 arguere(명확히 밝히다)에서 유래: 자기 주장을 밝히며 싸우다', 'argument(논쟁)'],
+                ['suspicion', '의심, 혐의', 'sub(아래에서) + spic(보다) + ion: 겉으로 안 드러내고 밑에서 힐끗 훔쳐봄', 'suspect(의심하다), conspicuous(눈에 띄는)'],
+                ['prioritize', '우선순위를 매기다', 'prior(이전의, 먼저의) + itize: 더 먼저 해야 할 일로 정하다', 'prior(이전의)'],
+                ['immigrant', '이주민 (입국)', 'im(안으로) + migr(이동하다) + ant(사람): 안으로 들어온 사람', 'immigrate(이민 오다)'],
+                ['prior', '앞의, ~보다 앞선', '라틴어 prior(이전의)에서 유래', 'priority(우선순위)'],
+                ['violation', '위반', 'viol(힘을 쓰다) + ation: 법이나 규칙에 힘을 써서 거스름', 'violate(위반하다), violent(폭력적인)'],
+                ['suspicious', '의심스러운', 'sub(아래에서) + spic(보다) + ious: 꿍꿍이가 있는 듯 밑에서 쳐다보는', 'suspect(의심하다), inspect(조사하다)'],
+                ['invade', '침해하다, 침략하다', 'in(안으로) + vad(가다) + e: 남의 땅이나 권리 안으로 무단으로 들어가다', 'invasion(침략), evade(피하다)'],
+                ['execute', '실행하다, 사형을 집행하다', 'ex(밖으로) + secu(따르다) + te: 끝까지 따라가서 밖으로 결론을 내다', 'execution(실행, 사형), sequence(순서)']
             ],
             16: [
-                ["be composed[comprised] of", "~으로 구성되다", "com(함께)+pos(두다)", "compose, position"],
-                ["explode", "폭발하다", "ex(밖으로)+plaud(박수치다)", "explosion, applaud"],
-                ["nontoxic", "무독성의", "non(부정)+toxic(독의)", "toxic, toxin"],
-                ["extraction", "추출, 뽑아냄", "ex(밖으로)+tract(끌다)+ion", "extract, tractor"],
-                ["habitation", "거주, 거주지", "habit(살다/갖다)+ation", "inhabit, habit"],
-                ["mix", "혼합하다", "라틴어 miscere(섞다)", "mixture"],
-                ["branchy", "가지가 많은", "branch(가지)+y", "branch"],
-                ["astronomer", "천문학자", "astr(별)+nom(법칙)+er", "astronomy, star"],
-                ["nervous", "긴장되는, 불안한", "nerv(신경)+ous", "nerve"],
-                ["observatory", "관측소, 천문대", "ob(앞에)+serv(지키다/보다)+atory", "observe, reserve"],
-                ["fluidity", "유동성", "flu(흐르다)+idity", "fluid, fluent"],
-                ["vibration", "진동, 떨림", "vibr(떨다)+ation", "vibrate"],
-                ["bough", "큰 가지", "고대 영어 bog(어깨/가지)", "bow(인사하다-동원어)"],
-                ["evaporate", "증발하다", "e(밖으로)+vapor(수증기)+ate", "evaporation, vapor"],
-                ["go off", "폭발하다, 발사되다", "go + off(떨어져)", "go"],
-                ["beam", "광선, 전파", "고대 영어 beam(나무줄기/빛줄기)", "beam"],
-                ["be made (up) of", "~으로 구성되다", "make", "make"],
-                ["migration", "이주, 이동", "migr(이동하다)+ation", "migrate, immigrate"],
-                ["astronaut", "우주 비행사", "astr(별)+naut(선원)", "astronomy, nautical"],
-                ["prey", "먹이, 희생", "라틴어 praeda(포획물)", "predator"],
-                ["ingredient", "성분, 재료", "in(안으로)+gress(가다)+ient", "ingress, progress"],
-                ["volcano", "화산", "Vulcan(불의 신)에서 유래", "volcanic"],
-                ["solidify", "응고하다", "solid(단단한)+ify(만들다)", "solid, consolidate"],
-                ["migrant", "이동하는 동물, 이주자", "migr(이동하다)+ant", "migrate"],
-                ["grave", "중대한, 무덤", "라틴어 gravis(무거운)", "gravity, grief"],
-                ["glacial", "빙하의", "glac(얼음)+ial", "glacier"],
-                ["toxin", "독소", "그리스어 toxikon(화살에 바르는 독)", "toxic, intoxicate"],
-                ["creature", "창조물, 생물", "crea(만들다)+ture", "create, recreate"],
-                ["molecular", "분자의", "mole(덩어리)+cul(작은)+ar", "molecule, mass"],
-                ["survival", "생존", "sur(넘어서)+viv(살다)+al", "survive, vivid"],
-                ["burst into", "갑자기 ~하다", "burst", "burst"],
-                ["observe", "관찰하다, 준수하다", "ob(앞에)+serv(지키다/보다)+e", "observation, reserve"]
+                ['be composed of', '~으로 구성되다', 'com(함께) + pos(놓다): 여러 개가 함께 놓여 전체를 이루다', 'compose(구성하다), oppose(반대하다)'],
+                ['explode', '폭발하다', 'ex(밖으로) + plod(박수 치다): 박수 쳐서 무대 밖으로 쫓아내다 -> 쾅 터지다', 'explosion(폭발), applaud(박수갈채하다)'],
+                ['nontoxic', '무독성의', 'non(없는) + tox(독) + ic: 독 성분이 전혀 없는', 'toxic(독성의), intoxicate(중독시키다)'],
+                ['extraction', '추출, 뽑아냄', 'ex(밖으로) + tract(끌다) + ion: 안에서 밖으로 쭉 끌어당겨 빼냄', 'extract(추출하다), attract(끌다)'],
+                ['habitation', '거주, 거주지', 'habit(살다) + ation: 머물러 사는 행위나 그 장소', 'inhabit(거주하다), habitat(서식지)'],
+                ['mix', '혼합하다', '라틴어 miscere(섞다)에서 유래', 'mixture(혼합물)'],
+                ['branchy', '가지가 많은', 'branch(나뭇가지) + y(형용사): 나뭇가지가 사방으로 많이 뻗은', 'branch(가지, 지점)'],
+                ['astronomer', '천문학자', 'astro(별) + nom(법칙) + er: 별이 움직이는 법칙을 연구하는 사람', 'astronomy(천문학), astronaut(우주비행사)'],
+                ['nervous', '불안한, 신경질적인', 'nerv(신경) + ous: 신경이 곤두서서 예민하고 초조한', 'nerve(신경)'],
+                ['observatory', '관측소, 천문대', 'ob(~를 향해) + serv(지키다, 보다) + atory(장소): 유심히 지켜보는 장소', 'observe(관찰하다)'],
+                ['fluidity', '유동성', 'flu(흐르다) + idity: 액체처럼 이리저리 잘 흘러가는 성질', 'fluid(액체), fluent(유창한)'],
+                ['vibration', '진동, 떨림', 'vibr(떨다) + ation: 부르르 떨리는 움직임', 'vibrate(진동하다)'],
+                ['bough', '큰 나뭇가지', '고대 영어 bog(어깨, 가지)에서 유래: 나무의 어깨처럼 굵은 가지', 'bow(절하다 - 구부러지는 모양에서)'],
+                ['evaporate', '증발하다', 'e(밖으로) + vapor(수증기) + ate: 수증기가 되어 밖으로 날아가다', 'vapor(증기)'],
+                ['go off', '폭발하다, 발사되다', 'go(가다) + off(떨어져): 붙어있던 것이 떨어져 나가며 터지다', 'go(가다)'],
+                ['beam', '광선, 전파', '고대 영어 beam(나무 기둥, 빛의 줄기)에서 유래', 'sunbeam(햇빛)'],
+                ['be made of', '~으로 구성되다', '특정한 재료로(of) 만들어지다(made)', 'make(만들다)'],
+                ['migration', '이주, 이동', 'migr(이동하다) + ation: 무리를 지어 다른 곳으로 옮겨 감', 'migrate(이동하다), immigrate(이민 오다)'],
+                ['astronaut', '우주 비행사', 'astro(별) + naut(항해사): 별들 사이를 항해하는 사람', 'astronomy(천문학), navy(해군)'],
+                ['prey', '먹이, 희생', '라틴어 praeda(전리품, 약탈물)에서 유래: 잡혀 먹히는 것', 'predator(포식자)'],
+                ['ingredient', '성분, 재료', 'in(안으로) + gredi(가다) + ent: 혼합물 안으로 들어가는 개별 재료', 'progress(진보하다)'],
+                ['volcano', '화산', '로마 불의 신 Vulcan에서 유래', 'volcanic(화산의)'],
+                ['solidify', '응고하다', 'solid(단단한) + ify(만들다): 액체 상태에서 굳어져 단단하게 되다', 'solid(고체), consolidate(합병하다)'],
+                ['migrant', '철새, 이주자', 'migr(이동하다) + ant(사람/동물): 철을 따라, 혹은 일자리를 찾아 이동하는 개체', 'migrate(이주하다)'],
+                ['grave', '무덤, 중대한', '고대 영어 græf(파낸 구덩이) / 라틴어 gravis(무거운)에서 유래', 'gravity(중력)'],
+                ['glacial', '빙하의', 'glaci(얼음) + al: 얼음과 빙하에 관련된', 'glacier(빙하)'],
+                ['toxin', '독소', 'tox(독) + in(물질): 생물체 안에 있는 독성 물질', 'toxic(독성의), intoxicate(취하게 하다)'],
+                ['creature', '생물, 창조물', 'creat(창조하다) + ure: 신이나 자연에 의해 만들어진 생명체', 'create(창조하다), recreation(오락)'],
+                ['molecular', '분자의', 'mole(덩어리) + cule(작은) + ar: 덩어리를 이루는 아주 작은 단위의', 'molecule(분자)'],
+                ['survival', '생존', 'sur(위로, 넘어) + viv(살다) + al: 죽 고비를 넘기고 계속 살아남음', 'survive(생존하다), vivid(생생한)'],
+                ['burst into', '갑자기 ~하다', '터지듯(burst) 어떤 상태로(into) 돌입하다', 'burst(터지다)'],
+                ['observe', '관찰하다, 준수하다', 'ob(~를 향해) + serv(지키다, 보다): 유심히 살펴보고(관찰), 그 규칙을 지키다(준수)', 'observation(관찰), reserve(보류하다)']
             ],
             17: [
-                ["irony", "역설, 반어법", "그리스어 eironeia(가장된 무지)", "ironic"],
-                ["prejudiced", "편견이 있는", "pre(미리)+jud(판단하다)+iced", "prejudice, judge"],
-                ["conqueror", "정복자", "con(완전히)+quer(구하다)+or", "conquer, require"],
-                ["inhere", "본래 갖추어져 있다", "in(안에)+her(붙다)+e", "inherent, adhere"],
-                ["authorize", "권한을 주다, 위임하다", "author(창시자/권위자)+ize", "authority, author"],
-                ["mythical", "신화 속에 나오는", "myth(신화)+ical", "myth, mythology"],
-                ["substantially", "상당히", "sub(아래)+st(서다)+antially", "substantial, stand"],
-                ["convention", "관습, 대회", "con(함께)+vent(오다)+ion", "convene, prevent"],
-                ["opposite", "정반대의, 상대", "ob(반대)+pos(두다)+ite", "oppose, position"],
-                ["conquest", "정복", "con(완전히)+quest(구하다)", "conquer, question"],
-                ["take ~ into consideration", "~을 고려하다", "consider(고려하다)", "consideration"],
-                ["modification", "수정, 변경", "mod(척도)+ific+ation", "modify, moderate"],
-                ["stem from", "~에서 유래하다", "stem(줄기)", "stem"],
-                ["philosopher", "철학자", "philo(사랑하는)+soph(지혜)+er", "philosophy, sophist"],
-                ["consider", "고려하다", "con(함께)+sider(별)", "consideration, desire"],
-                ["philosophical", "철학의", "philosophy(철학)+ical", "philosophy"],
-                ["profoundly", "심오하게", "pro(앞으로)+found(바닥)+ly", "profound, foundation"],
-                ["comedy", "희극", "com(함께)+ed(노래)+y", "comic, melody"],
-                ["legacy", "유산, 유증", "leg(보내다/법)+acy", "legate, legal"],
-                ["nobility", "귀족, 고귀함", "no(알다)+bility", "noble, know"],
-                ["descend", "내려오다, 물려주다", "de(아래로)+scend(오르다)", "descendant, ascend"],
-                ["intrinsic", "내재하는, 본질적인", "intra(안으로)+sec(따르다)", "intrinsically, sequence"],
-                ["implication", "함축, 영향", "im(안으로)+plic(접다)+ation", "imply, complicate"],
-                ["mythology", "신화(학)", "myth(신화)+logy(학문)", "myth, logic"],
-                ["colony", "식민지", "colon(경작하다)+y", "colonize, cultivate"],
-                ["analogy", "유사, 비유", "ana(비슷하게)+log(이성/말)+y", "analogous, logic"],
-                ["plotless", "줄거리가 없는", "plot(줄거리)+less(없는)", "plot"],
-                ["ironic(al)", "반어적인, 비꼬는", "irony(반어)+ic(al)", "irony"],
-                ["superficial", "피상적인, 표면의", "super(위에)+fic(얼굴)+ial", "surface, face"],
-                ["spiritual", "정신의, 영적인", "spir(숨쉬다)+itual", "spirit, inspire"],
-                ["substantial", "상당한, 실질적인", "sub(아래)+st(서다)+antial", "substance, stand"],
-                ["paradoxical", "역설의, 모순적인", "paradox(역설)+ical", "paradox"],
-                ["translation", "번역", "trans(가로질러)+lat(나르다)+ion", "translate, relate"],
-                ["simplicity", "간단함, 단순함", "sim(하나)+plic(접다)+ity", "simple, complicate"],
-                ["tragedy", "비극", "trag(염소)+ed(노래)+y", "tragic, melody"],
-                ["paradox", "역설", "para(반대)+dox(의견)", "orthodox"],
-                ["absolutely", "절대적으로", "ab(멀리)+solut(풀다)+ely", "absolute, solve"],
-                ["translator", "번역가", "translate(번역하다)+or", "translate"],
-                ["ultimately", "최후로, 마침내", "ultim(가장 먼)+ately", "ultimate, out"],
-                ["ascendant", "조상", "ad(위로)+scend(오르다)+ant", "ascend, descend"],
-                ["fictional", "허구의, 소설적인", "fict(만들다)+ional", "fiction, factory"],
-                ["inherence", "고유, 타고남", "in(안에)+her(붙다)+ence", "inherent, adhere"],
-                ["biased", "편향된", "bias(편견)+ed", "bias"],
-                ["ceremony", "의식, 의전", "라틴어 caerimonia(종교적 의식)", "ceremonial"],
-                ["complicate", "복잡하게 하다", "com(함께)+plic(접다)+ate", "complication, imply"],
-                ["traditional", "전통적인", "trans(가로질러)+dit(주다)+ional", "tradition, edition"],
-                ["simple", "간단한, 단순한", "sim(하나)+ple(접다)", "simplicity, complicate"]
+                ['irony', '역설, 반어', '그리스어 eironeia(가장, 모르는 척하기)에서 유래', 'ironic(반어적인)'],
+                ['prejudiced', '편견이 있는', 'pre(미리) + judic(판단하다) + ed: 사실을 알기도 전에 미리 판단해 버린', 'prejudice(편견), judge(판단하다)'],
+                ['conqueror', '정복자', 'con(완전히) + quer(구하다) + or: 싸워서 완전히 자기 것으로 구한 사람', 'conquer(정복하다), inquire(질문하다)'],
+                ['inhere', '타고나다', 'in(안에) + here(붙어 있다): 태어날 때부터 그 안에 찰싹 붙어 있는', 'inherent(내재하는), adhere(들러붙다)'],
+                ['authorize', '권한을 주다', 'author(권위자, 저자) + ize: 공식적으로 권위를 부여하다', 'authority(권위), author(작가)'],
+                ['mythical', '신화 속에 나오는', 'myth(신화) + ical: 현실이 아닌 신화에서나 볼 법한', 'myth(신화)'],
+                ['substantially', '상당히', 'sub(아래에) + stant(서다) + ially: 기초가 든든하게 서 있을 만큼 꽤 많이', 'substantial(상당한), substance(물질)'],
+                ['convention', '관습, 대회', 'con(함께) + vent(오다) + ion: 사람들이 한데 모여 정한 규칙이나 큰 모임', 'convene(소집하다), prevent(막다)'],
+                ['opposite', '정반대의, 상대', 'ob(~에 맞서) + posit(놓다) + e: 내 쪽과 맞은편에 놓여 있는', 'oppose(반대하다), position(위치)'],
+                ['conquest', '정복', 'con(완전히) + quest(구하다): 무력을 써서 완전히 뺏어 냄', 'conquer(정복하다), question(질문)'],
+                ['take ~ into consideration', '~을 고려하다', '어떤 사실을 생각(consideration) 안으로(into) 가져오다(take)', 'consider(고려하다)'],
+                ['modification', '수정, 변경', 'mod(척도) + ification: 알맞은 기준에 맞춰 모양이나 내용을 살짝 고침', 'modify(수정하다), mode(방식)'],
+                ['stem from', '~에서 유래하다', '식물의 줄기(stem)가 뿌리에서부터 뻗어 나오다(from)', 'stem(줄기)'],
+                ['philosopher', '철학자', 'philo(사랑하다) + soph(지혜) + er: 지혜를 사랑하고 탐구하는 사람', 'philosophy(철학), sophisticated(세련된)'],
+                ['consider', '고려하다', 'con(함께) + sider(별): 옛날에 별을 보며 길흉을 점치고 깊이 생각하던 데서 유래', 'consideration(고려)'],
+                ['philosophical', '철학의', 'philo(사랑하다) + soph(지혜) + ical: 지혜를 탐구하는 성격의', 'philosophy(철학)'],
+                ['profoundly', '심오하게', 'pro(앞으로) + found(바닥) + ly: 바닥 깊은 곳까지 닿을 정도로', 'profound(심오한), foundation(토대)'],
+                ['comedy', '희극', '그리스어 komos(축제) + oide(노래): 축제 때 부르는 즐거운 노래', 'comic(희극의), melody(멜로디)'],
+                ['legacy', '유산, 유증', 'leg(보내다, 법) + acy: 법적 유언을 통해 후대에 남겨 보낸 것', 'delegate(위임하다)'],
+                ['nobility', '귀족, 고귀함', 'no(알려진) + bility: 널리 이름이 알려지고 신분이 높은 사람들', 'noble(귀족의), note(주목하다)'],
+                ['descend', '내려오다', 'de(아래로) + scend(오르다, 걷다): 위에서 아래로 걸어 내려가다', 'descendant(자손), ascend(오르다)'],
+                ['intrinsic', '내재하는, 고유의', 'intra(안에) + sec(따르다) + ic: 사물 본연의 성질을 따라 그 안에 있는', 'interior(내부의)'],
+                ['implication', '함축, 영향', 'im(안으로) + plic(접다) + ation: 겉으로 드러내지 않고 안으로 뜻을 접어둠', 'imply(암시하다), complicate(복잡하게 하다)'],
+                ['mythology', '신화(학)', 'myth(신화) + ology(학문): 신화들을 모아놓은 이야기나 그 학문', 'myth(신화), biology(생물학)'],
+                ['colony', '식민지', '라틴어 colonus(농부, 정착자)에서 유래: 새로 개척하여 농사짓고 사는 곳', 'colonize(식민지화하다)'],
+                ['analogy', '유사, 비유', 'ana(비슷하게) + log(말하다) + y: 두 가지 사물의 비슷한 점을 들어 말함', 'analogous(유사한), logic(논리)'],
+                ['plotless', '줄거리가 없는', 'plot(줄거리) + less(~이 없는): 이야기의 기승전결 뼈대가 없는', 'plot(줄거리, 음모)'],
+                ['ironical', '반어적인', 'irony(반어) + ical: 겉과 속이 모순되게 표현하는', 'irony(역설)'],
+                ['superficial', '피상적인', 'super(위에) + fic(얼굴, 표면) + ial: 겉얼굴에만 있는, 깊이가 없는', 'surface(표면), face(얼굴)'],
+                ['spiritual', '영적인', 'spir(숨을 쉬다) + itual: 눈에 보이지 않는 숨결이나 영혼과 관련된', 'spirit(영혼), inspire(영감을 주다)'],
+                ['substantial', '상당한, 실질적인', 'sub(아래에) + stant(서다) + ial: 바닥에 단단히 서 있어서 실체가 크고 든든한', 'substance(물질), stand(서다)'],
+                ['paradoxical', '역설의', 'para(반대) + dox(의견) + ical: 일반적인 상식이나 의견에 반대되는', 'paradox(역설)'],
+                ['translation', '번역', 'trans(가로질러) + lat(나르다) + ion: 이쪽 언어에서 저쪽 언어로 의미를 옮겨 나름', 'translate(번역하다), relate(관련되다)'],
+                ['simplicity', '간단함, 단순함', 'simplic(단순한) + ity: 복잡하지 않고 한 겹으로만 된 성질', 'simple(단순한), complex(복잡한)'],
+                ['tragedy', '비극', '그리스어 tragos(염소) + oide(노래): 비극 경연에서 염소를 상으로 준 데서 유래', 'tragic(비극적인)'],
+                ['paradox', '역설, 모순', 'para(반대) + dox(의견): 이치에 어긋나 보이지만 사실인 것', 'paradoxical(역설적인), orthodox(정통의)'],
+                ['absolutely', '절대적으로', 'ab(멀리) + solv(풀다) + utely: 모든 조건에서 풀려나 제약 없이 100% 확실하게', 'absolute(절대의), solve(풀다)'],
+                ['translator', '번역가', 'trans(가로질러) + lat(나르다) + or: 언어를 가로질러 의미를 옮기는 사람', 'translate(번역하다)'],
+                ['ultimately', '최후로, 마침내', 'ulim(마지막) + ately: 더 이상 뒤가 없는 맨 끝에 가서', 'ultimate(궁극적인)'],
+                ['ascendant', '조상', 'ad(~에) + scend(오르다) + ant: 가계도에서 위로 올라가는 쪽에 있는 사람', 'ascend(오르다), descend(내려가다)'],
+                ['fictional', '허구의', 'fict(만들다) + ional: 사실이 아니라 머릿속에서 상상으로 만들어낸', 'fiction(소설), factory(공장)'],
+                ['inherence', '고유, 타고남', 'in(안에) + here(붙어 있다) + nce: 태생적으로 그 안에 딱 붙어 있는 성질', 'inherent(내재하는), adhere(들러붙다)'],
+                ['biased', '편향된', 'bias(사선, 편견) + ed: 한쪽으로 치우쳐 삐딱하게 보는', 'bias(편견)'],
+                ['ceremony', '의식, 의전', '라틴어 caerimonia(신성한 의식)에서 유래', 'ceremonial(의식의)'],
+                ['complicate', '복잡하게 하다', 'com(함께) + plic(접다) + ate: 여러 가닥을 한꺼번에 꼬아 접다', 'complicated(복잡한), apply(적용하다)'],
+                ['traditional', '전통적인', 'trans(가로질러) + dit(주다) + ional: 과거에서 현재로 건네어 내려져 온', 'tradition(전통)'],
+                ['simple', '간단한, 단순한', 'sim(하나의) + pl(접다) + e: 여러 겹이 아니라 한 번만 접혀 알기 쉬운', 'simplicity(단순함), complex(복잡한)']
             ],
             18: [
-                ["polisher", "광을 내는 기구", "polish(광내다)+er", "polish"],
-                ["imagination", "상상력", "imagin(모방하다)+ation", "imagine, image"],
-                ["socialization", "사회화", "soci(동료)+al+ization", "socialize, society"],
-                ["valuable", "귀중한", "val(가치있다)+uable", "value, evaluate"],
-                ["magic", "마법, 마법의", "그리스어 magikos(마법사의)", "magician"],
-                ["imagine", "상상하다", "imagin(모방하다)+e", "image, imitate"],
-                ["externally", "외부에, 외적으로", "ex(밖의)+tern+ally", "external, interior"],
-                ["differentiate", "구별하다", "dis(멀리)+fer(나르다)+entiate", "different, differ"],
-                ["crafty", "솜씨 있는, 간교한", "craft(기술)+y", "craft"],
-                ["rehearsal", "예행연습, 리허설", "re(다시)+hears(써레질하다)+al", "rehearse"],
-                ["composition", "작곡, 구성", "com(함께)+pos(두다)+ition", "compose, position"],
-                ["memorable", "기억할 만한", "memor(기억하는)+able", "memory, remember"],
-                ["different", "다른", "dis(멀리)+fer(나르다)+ent", "differ, prefer"],
-                ["harmony", "조화, 화음", "harm(연결하다)+ony", "harmonize, art"],
-                ["distinguished", "유명한, 뛰어난", "dis(멀리)+stingu(찌르다)+ed", "distinguish, extinguish"],
-                ["entertaining", "재미있는", "inter(사이에)+tain(잡다)+ing", "entertain, contain"],
-                ["enter", "들어가다", "inter(안으로)", "entrance, interior"],
-                ["internally", "내부에, 내적으로", "in(안의)+tern+ally", "internal, external"],
-                ["performance", "공연, 성과", "per(완전히)+form(형성하다)+ance", "perform, form"],
-                ["impressively", "인상적으로", "im(안으로)+press(누르다)+ively", "impress, pressure"],
-                ["amusement", "즐거움", "a(에)+muse(생각에 잠기다)+ment", "amuse, museum"],
-                ["impression", "인상", "im(안으로)+press(누르다)+ion", "impress, express"],
-                ["composer", "작곡가", "com(함께)+pos(두다)+er", "compose, position"],
-                ["elaborately", "공들여서, 정교하게", "e(밖으로)+labor(노동)+ately", "elaborate, labor"],
-                ["polished", "광이 나는", "polish(광내다)+ed", "polish"],
-                ["proportional", "비례하는", "pro(앞으로)+port(부분)+ional", "proportion, portion"],
-                ["difference", "다름, 차이점", "dis(멀리)+fer(나르다)+ence", "differ, prefer"],
-                ["craftsman", "장인, 공예가", "craft(기술)+s+man", "craft"],
-                ["entertainment", "오락, 연예", "inter(사이에)+tain(잡다)+ment", "entertain, contain"],
-                ["performer", "실행자, 연기자", "per(완전히)+form(형성하다)+er", "perform, form"],
-                ["entry", "출품작, 입장", "enter(들어가다)+y", "enter, entrance"],
-                ["distinct", "뚜렷한, 별개의", "dis(멀리)+stinct(찌르다)", "distinguish, extinguish"],
-                ["flashlight", "손전등", "flash(번쩍이다)+light(빛)", "flash, light"],
-                ["coordination", "일치, 조화", "co(함께)+ordin(순서)+ation", "coordinate, order"],
-                ["popular", "인기 있는", "popul(사람들)+ar", "population, public"],
-                ["architecture", "건축", "arch(우두머리)+tect(만들다)+ure", "architect, monarch"],
-                ["portray", "묘사하다, 그리다", "pro(앞으로)+trahere(끌다)", "portrait, attract"],
-                ["exit", "출구, 퇴장", "ex(밖으로)+it(가다)", "initial, transit"],
-                ["architectural", "건축의", "architecture(건축)+al", "architecture"],
-                ["striking", "두드러진, 인상적인", "strike(치다)+ing", "strike"],
-                ["creativity", "창의성", "crea(만들다)+tivity", "create, creature"],
-                ["monument", "기념물, 기념비", "mon(생각나게 하다)+ument", "monster, demonstrate"]
+                ['polisher', '광을 내는 기구', 'polish(윤을 내다) + er(도구): 거친 표면을 매끄럽게 문지르는 것', 'polish(닦다, 윤내다)'],
+                ['imagination', '상상력', 'imagin(이미지를 그리다) + ation: 마음속에 그림을 그려내는 능력', 'imagine(상상하다), image(이미지)'],
+                ['socialization', '사회화', 'soci(동료, 사회) + alization: 사람들과 어울려 사는 법을 배우는 과정', 'socialize(사회화하다), society(사회)'],
+                ['valuable', '귀중한', 'val(가치 있다) + uable: 가치를 매길 수 있을 만큼 소중한', 'value(가치), evaluate(평가하다)'],
+                ['magic', '마법', '고대 페르시아어 magush(마법사)에서 유래', 'magical(마법의)'],
+                ['imagine', '상상하다', 'imagin(이미지를 그리다) + e: 머릿속에서 어떤 모습을 떠올리다', 'image(이미지)'],
+                ['externally', '외부에, 외적으로', 'ex(밖으로) + tern(경계) + ally: 경계선 바깥쪽으로', 'external(외부의), internal(내부의)'],
+                ['differentiate', '구별하다', 'dif(떨어져) + fer(나르다) + entiate: 두 가지를 떼어 놓고 다름을 알아내다', 'differ(다르다), different(다른)'],
+                ['crafty', '솜씨 있는, 간교한', 'craft(기술, 교활함) + y: 손재주가 좋거나 속임수에 능한', 'craft(공예)'],
+                ['rehearsal', '예행연습', 're(다시) + hears(써레질하다) + al: 본 공연 전에 밭을 갈 듯 다시 연습해 봄', 'rehearse(예행연습을 하다)'],
+                ['composition', '작곡, 작품', 'com(함께) + posit(놓다) + ion: 음표나 글자를 한데 모아 놓아 완성한 것', 'compose(구성하다, 작곡하다)'],
+                ['memorable', '기억할 만한', 'memor(기억하는) + able: 잊혀지지 않고 기억에 남을 수 있는', 'memory(기억)'],
+                ['different', '다른', 'dif(떨어져) + fer(나르다) + ent: 서로 떼어 놓아서 같지 않은', 'differ(다르다), indifferent(무관심한)'],
+                ['harmony', '조화, 화음', 'harm(맞추다) + ony: 관절을 딱 맞추듯 여러 소리나 마음이 잘 어우러짐', 'harmonize(조화시키다)'],
+                ['distinguished', '유명한, 뛰어난', 'dis(멀리) + sting(찌르다) + uished: 남들과 다르게 툭 튀어나와 눈에 띄는', 'distinguish(구별하다), extinguish(끄다)'],
+                ['entertaining', '재미있는', 'enter(사이에) + tain(잡다) + ing: 사람들의 주의를 꽉 잡아두어 즐겁게 하는', 'entertain(즐겁게 하다), contain(포함하다)'],
+                ['enter', '들어가다, 입장하다', '라틴어 intrare(안으로 가다)에서 유래', 'entrance(입구)'],
+                ['internally', '내부에, 내적으로', 'in(안으로) + tern(경계) + ally: 경계선 안쪽으로', 'internal(내부의), external(외부의)'],
+                ['performance', '공연, 성과', 'per(완전히) + form(형태) + ance: 형태를 완전히 갖추어 실행하여 보여주는 것', 'perform(공연하다, 수행하다)'],
+                ['impressively', '인상적으로', 'im(안으로) + press(누르다) + ively: 마음속 깊이 도장을 꾹 누르듯이', 'impress(깊은 인상을 주다), express(표현하다)'],
+                ['amusement', '즐거움', 'a(강조) + muse(멍하니 생각하다) + ment: 잡념을 잊고 빠져들게 하는 오락거리', 'amuse(즐겁게 하다), museum(박물관)'],
+                ['impression', '인상', 'im(안으로) + press(누르다) + ion: 마음속에 꾹 눌려 새겨진 기억이나 느낌', 'impress(인상을 주다)'],
+                ['composer', '작곡가', 'com(함께) + pos(놓다) + er: 음표들을 함께 배치하여 곡을 쓰는 사람', 'compose(작곡하다), oppose(반대하다)'],
+                ['elaborately', '정교하게', 'e(밖으로) + labor(노동) + ately: 엄청난 공과 노력을 들여서', 'elaborate(정교한), labor(노동)'],
+                ['polished', '광이 나는', 'polish(닦다) + ed: 반질반질하게 윤이 나도록 닦인', 'polish(윤을 내다)'],
+                ['proportional', '비례하는', 'pro(앞으로) + port(부분) + ional: 전체에 대해 각 부분이 일정한 비율로 맞춰진', 'proportion(비율), portion(부분)'],
+                ['difference', '다름, 차이점', 'dif(떨어져) + fer(나르다) + ence: 서로 떨어져 있어 생기는 차이', 'differ(다르다)'],
+                ['craftsman', '장인, 공예가', 'craft(공예, 기술) + s + man: 뛰어난 손재주를 가진 사람', 'craft(기술)'],
+                ['entertainment', '오락, 연예', 'enter(사이에) + tain(잡다) + ment: 사람들을 즐겁게 하여 주의를 붙잡는 활동', 'entertain(즐겁게 하다)'],
+                ['performer', '연기자', 'per(완전히) + form(형태) + er: 무대에서 어떤 역할을 완전히 실행해 내는 사람', 'perform(수행하다, 연기하다)'],
+                ['entry', '출품작, 입장', 'enter(들어가다) + y: 대회 안으로 들어가기 위해 제출한 작품', 'enter(들어가다)'],
+                ['distinct', '뚜렷한, 별개의', 'dis(멀리) + stinct(찌르다): 남들과 멀리 떨어져 툭 튀어나와 명확히 보이는', 'distinguish(구별하다), instinct(본능)'],
+                ['flashlight', '손전등', 'flash(번쩍하다) + light(빛): 필요할 때 번쩍 빛을 내는 도구', 'flash(번쩍이다)'],
+                ['coordination', '일치, 조화', 'co(함께) + ordin(순서) + ation: 여러 가지를 순서와 규칙에 맞게 잘 조율함', 'coordinate(조정하다), order(명령, 순서)'],
+                ['popular', '인기 있는', 'popul(사람들) + ar: 많은 대중들이 좋아하는', 'population(인구), public(공공의)'],
+                ['architecture', '건축', 'arch(으뜸가는) + tect(만들다) + ure: 기술 중 으뜸가는 기술(건물을 세우는 것)', 'architect(건축가), monarch(군주)'],
+                ['portray', '묘사하다', 'por(앞으로) + tray(끌다): 어떤 대상의 특징을 끄집어내어 그리다', 'portrait(초상화), trait(특징)'],
+                ['exit', '출구, 퇴장', 'ex(밖으로) + it(가다): 밖으로 나가는 문', 'initial(처음의)'],
+                ['architectural', '건축의', 'architect(건축가) + ural: 건물이나 구조물을 짓는 데 관련된', 'architecture(건축)'],
+                ['striking', '두드러진, 인상적인', 'strike(치다) + ing: 눈길을 세게 칠 만큼 눈에 띄는', 'strike(치다)'],
+                ['creativity', '창의성', 'creat(창조하다) + ivity: 새로운 것을 만들어 내는 능력', 'create(창조하다)'],
+                ['monument', '기념물', 'mon(기억나게 하다) + ument: 과거의 일이나 사람을 잊지 않게 세워 둔 돌이나 건물', 'monster(괴물 - 불길한 징조를 보여주는 것), demonstrate(증명하다)']
             ]
         };
 
-        let currentDay = 1;
-        let wordList = [];
-        let currentIndex = 0;
-        let score = { correct: 0, wrong: 0 };
-        let reviewList = [];
-        let isFlipped = false;
-        let testMode = 'random'; // 'random' 또는 'ety'
-
-        // Views
         const viewMenu = document.getElementById('view-menu');
-        const viewTest = document.getElementById('view-test');
-        const viewResult = document.getElementById('view-result');
-        const backBtn = document.getElementById('back-btn');
+        const viewList = document.getElementById('view-list');
         const headerTitle = document.getElementById('header-title');
+        const backBtn = document.getElementById('back-btn');
+        const listContainer = document.getElementById('list-container');
 
-        // Test UI Elements
-        const flashcard = document.getElementById('flashcard');
-        const wordEn = document.getElementById('word-en');
-        const answerSection = document.getElementById('answer-section');
-        const wordKo = document.getElementById('word-ko');
-        const wordEty = document.getElementById('word-ety');
-        const wordCog = document.getElementById('word-cog');
-        const tapInstruction = document.getElementById('tap-instruction');
-        const actionButtons = document.getElementById('action-buttons');
-        const progressBar = document.getElementById('progress-bar');
-        const progressText = document.getElementById('progress-text');
-        const lectureBadge = document.getElementById('lecture-badge');
-
-        // Buttons
-        const btnCorrect = document.getElementById('btn-correct');
-        const btnWrong = document.getElementById('btn-wrong');
-        const btnHome = document.getElementById('btn-home');
-
-        const modeRandomBtn = document.getElementById('mode-random');
-        const modeEtyBtn = document.getElementById('mode-ety');
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalContent = document.getElementById('modal-content');
-        const btnModalCancel = document.getElementById('btn-modal-cancel');
-        const btnModalConfirm = document.getElementById('btn-modal-confirm');
-
-        modeRandomBtn.addEventListener('click', () => setMode('random'));
-        modeEtyBtn.addEventListener('click', () => setMode('ety'));
-
-        function setMode(mode) {
-            testMode = mode;
-            if (mode === 'random') {
-                modeRandomBtn.className = 'px-4 py-2 text-sm rounded-lg bg-white shadow-sm font-bold text-indigo-600 transition-all';
-                modeEtyBtn.className = 'px-4 py-2 text-sm rounded-lg text-gray-500 font-bold hover:text-gray-700 transition-all';
-            } else {
-                modeEtyBtn.className = 'px-4 py-2 text-sm rounded-lg bg-white shadow-sm font-bold text-indigo-600 transition-all';
-                modeRandomBtn.className = 'px-4 py-2 text-sm rounded-lg text-gray-500 font-bold hover:text-gray-700 transition-all';
-            }
-        }
-
-        function initMenu() {
+        function initApp() {
             const grid = document.getElementById('lecture-grid');
-            grid.innerHTML = '';
             
             for (let i = 1; i <= 18; i++) {
-                const btn = document.createElement('button');
+                if (!db[i]) continue;
                 
-                // 만약 db[i]가 없으면 준비중 처리 (예외처리)
-                if (!db[i]) {
-                    btn.className = 'bg-gray-100/50 border border-gray-200/50 rounded-2xl p-5 text-left relative overflow-hidden flex flex-col justify-between min-h-[100px] opacity-60';
-                    btn.innerHTML = `
-                        <span class="text-gray-400 font-extrabold text-xl mb-1">Day ${i}</span>
-                        <span class="text-gray-400 text-xs font-semibold tracking-widest uppercase">Coming Soon</span>
-                    `;
-                } else {
-                    const wordCount = db[i].length;
-                    btn.className = 'bg-white border border-gray-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all text-left relative overflow-hidden group btn-press flex flex-col justify-between min-h-[100px]';
-                    btn.innerHTML = `
-                        <div class="absolute top-0 right-0 w-16 h-16 bg-indigo-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-150"></div>
-                        <span class="text-indigo-600 font-extrabold text-xl mb-1 relative z-10">Day ${i}</span>
-                        <span class="text-gray-400 text-xs font-semibold relative z-10 tracking-widest uppercase">${wordCount} words</span>
-                    `;
-                    btn.onclick = () => startTest(i);
-                }
+                const wordCount = db[i].length;
+                const btn = document.createElement('button');
+                btn.className = `
+                    relative overflow-hidden flex flex-col items-center justify-center p-5 rounded-[1.5rem] 
+                    bg-white border border-gray-100 shadow-sm hover:shadow-md 
+                    transition-all duration-200 btn-press group
+                `;
+                btn.innerHTML = `
+                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <span class="text-indigo-600 font-extrabold text-xl mb-1 relative z-10">Day ${i}</span>
+                    <span class="text-gray-400 text-xs font-semibold relative z-10 tracking-widest uppercase">${wordCount} words</span>
+                `;
+                btn.onclick = () => showDayList(i);
                 grid.appendChild(btn);
             }
-        }
 
-        function switchView(viewId) {
-            [viewMenu, viewTest, viewResult].forEach(el => el.classList.add('hidden'));
-            document.getElementById(viewId).classList.remove('hidden');
-            
-            if (viewId === 'view-menu') {
+            backBtn.onclick = () => {
+                viewList.classList.add('hidden');
+                viewList.classList.remove('flex');
+                viewMenu.classList.remove('hidden');
+                viewMenu.classList.add('flex');
                 backBtn.classList.add('hidden');
-                headerTitle.textContent = '워드마스터 고등 베이직';
-            } else {
-                backBtn.classList.remove('hidden');
-            }
+                headerTitle.textContent = '워드마스터 어원 묶음장';
+            };
         }
 
-        function startTest(day) {
+        function showDayList(day) {
             if (!db[day]) return;
+
+            headerTitle.textContent = `Day ${day} 단어 목록`;
+            backBtn.classList.remove('hidden');
             
-            currentDay = day;
-            wordList = [...db[day]];
+            viewMenu.classList.add('hidden');
+            viewMenu.classList.remove('flex');
+            viewList.classList.remove('hidden');
+            viewList.classList.add('flex');
             
-            if (testMode === 'random') {
-                // 배열을 랜덤하게 섞기 (Fisher-Yates)
-                for (let i = wordList.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [wordList[i], wordList[j]] = [wordList[j], wordList[i]];
+            listContainer.innerHTML = '';
+            
+            // 같은 어근(어원의 첫 부분)끼리 그룹화 로직
+            const grouped = {};
+            db[day].forEach(word => {
+                const ety = word[2];
+                let rootKey = '기타 어원/유래'; // 기본값
+
+                // 영문자로 시작하고 괄호가 따라오는 패턴 (예: "con(함께)") 추출
+                const match = ety.match(/^([a-zA-Z]+)\s*\(/);
+                if (match) {
+                    rootKey = match[1].toLowerCase() + '-';
                 }
-            } else if (testMode === 'ety') {
-                // 어원(인덱스 2) 기준으로 알파벳 오름차순 정렬 (같은 접두사/어근끼리 인접하게 묶임)
-                wordList.sort((a, b) => {
-                    const etyA = (a[2] || '').toLowerCase();
-                    const etyB = (b[2] || '').toLowerCase();
-                    return etyA.localeCompare(etyB);
-                });
-            }
-            
-            currentIndex = 0;
-            score = { correct: 0, wrong: 0 };
-            reviewList = [];
-            
-            headerTitle.textContent = `학습 중...`;
-            lectureBadge.textContent = `Day ${day}`;
-            switchView('view-test');
-            showCard();
-        }
 
-        function showCard() {
-            if (currentIndex >= wordList.length) {
-                showResult();
-                return;
-            }
+                if (!grouped[rootKey]) {
+                    grouped[rootKey] = [];
+                }
+                grouped[rootKey].push(word);
+            });
 
-            const [en, ko, ety, cog] = wordList[currentIndex];
-            
-            // UI 업데이트
-            wordEn.textContent = en;
-            wordKo.textContent = ko;
-            wordEty.textContent = ety;
-            wordCog.textContent = cog;
-            
-            progressText.textContent = `${currentIndex + 1} / ${wordList.length}`;
-            progressBar.style.width = `${((currentIndex) / wordList.length) * 100}%`;
+            // 그룹 이름 알파벳 순 정렬 ('기타'는 맨 마지막으로)
+            const sortedKeys = Object.keys(grouped).sort((a, b) => {
+                if (a === '기타 어원/유래') return 1;
+                if (b === '기타 어원/유래') return -1;
+                return a.localeCompare(b);
+            });
 
-            // 상태 초기화
-            isFlipped = false;
-            answerSection.classList.add('hidden');
-            tapInstruction.classList.remove('hidden');
-            actionButtons.classList.add('hidden');
-            
-            // 애니메이션
-            flashcard.classList.remove('card-leave-left', 'card-leave-right');
-            flashcard.classList.add('card-enter');
-            
-            // 텍스트 길이에 따른 폰트 크기 조절
-            wordEn.className = `font-extrabold text-gray-900 mt-8 mb-4 tracking-tight break-words w-full px-2 transition-all ${en.length > 15 ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl'}`;
-        }
+            let delay = 0;
 
-        flashcard.addEventListener('click', () => {
-            if (isFlipped) return;
-            
-            isFlipped = true;
-            tapInstruction.classList.add('hidden');
-            answerSection.classList.remove('hidden');
-            answerSection.classList.add('reveal-content');
-            
-            // 약간의 딜레이 후 버튼 표시 (자연스러운 전환을 위해)
-            setTimeout(() => {
-                actionButtons.classList.remove('hidden');
-                actionButtons.classList.add('reveal-content');
-            }, 100);
-        });
+            sortedKeys.forEach(key => {
+                // 그룹 구분선/헤더 렌더링
+                const groupHeader = document.createElement('div');
+                groupHeader.className = 'mt-6 mb-3 flex items-center reveal-content';
+                groupHeader.style.animationDelay = `${delay * 0.03}s`;
+                groupHeader.innerHTML = `
+                    <div class="bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded-lg text-sm uppercase tracking-wider shadow-sm flex items-center">
+                        <i class="fas fa-link mr-2 text-indigo-500"></i> ${key}
+                    </div>
+                    <div class="h-px bg-indigo-200 flex-1 ml-3 opacity-50"></div>
+                `;
+                listContainer.appendChild(groupHeader);
+                delay++;
 
-        function handleAnswer(isCorrect) {
-            if (!isFlipped) return; // 뒤집히기 전에는 버튼 작동 안함
-            
-            const currentWord = wordList[currentIndex];
-            
-            // 시각적 피드백
-            flashcard.classList.add(isCorrect ? 'flash-correct' : 'flash-wrong');
-            setTimeout(() => flashcard.classList.remove('flash-correct', 'flash-wrong'), 400);
-
-            if (isCorrect) {
-                score.correct++;
-                flashcard.classList.add('card-leave-right');
-            } else {
-                score.wrong++;
-                reviewList.push(currentWord);
-                flashcard.classList.add('card-leave-left');
-            }
-
-            currentIndex++;
-            
-            // 애니메이션 끝난 후 다음 카드 표시
-            setTimeout(() => {
-                showCard();
-            }, 300);
-        }
-
-        btnCorrect.addEventListener('click', (e) => { e.stopPropagation(); handleAnswer(true); });
-        btnWrong.addEventListener('click', (e) => { e.stopPropagation(); handleAnswer(false); });
-
-        function showResult() {
-            progressBar.style.width = '100%';
-            switchView('view-result');
-            headerTitle.textContent = `Day ${currentDay} 결과`;
-            
-            document.getElementById('score-correct').textContent = score.correct;
-            document.getElementById('score-wrong').textContent = score.wrong;
-            document.getElementById('review-count').textContent = `${reviewList.length}개`;
-            
-            const listEl = document.getElementById('review-list');
-            const perfectMsg = document.getElementById('perfect-msg');
-            
-            listEl.innerHTML = '';
-            
-            if (reviewList.length === 0) {
-                listEl.classList.add('hidden');
-                perfectMsg.classList.remove('hidden'); perfectMsg.classList.add('flex');
-            } else {
-                listEl.classList.remove('hidden');
-                perfectMsg.classList.add('hidden'); perfectMsg.classList.remove('flex');
-                
-                reviewList.forEach((word) => {
+                // 해당 그룹 안의 단어 렌더링
+                grouped[key].forEach(word => {
                     const [en, ko, ety, cog] = word;
                     const item = document.createElement('div');
-                    item.className = 'bg-gray-50 border border-gray-100 rounded-2xl p-5 shadow-sm';
+                    item.className = 'bg-white border border-gray-200 rounded-2xl p-5 shadow-sm reveal-content mb-3';
+                    item.style.animationDelay = `${delay * 0.03}s`;
                     item.innerHTML = `
                         <div class="flex justify-between items-start mb-3">
                             <h4 class="text-xl font-extrabold text-gray-900">${en}</h4>
                             <span class="text-indigo-600 font-bold bg-indigo-50 px-2 py-1 rounded text-sm">${ko}</span>
                         </div>
-                        <div class="space-y-2 mt-3 pt-3 border-t border-gray-200/60">
-                            <p class="text-sm text-gray-600 leading-relaxed"><span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2">Ety</span>${ety}</p>
-                            <p class="text-sm text-gray-600 leading-relaxed"><span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2">Cog</span>${cog}</p>
+                        <div class="space-y-2 mt-3 pt-3 border-t border-gray-100">
+                            <p class="text-sm text-gray-600 leading-relaxed break-keep"><span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2">Ety</span>${ety}</p>
+                            <p class="text-sm text-gray-600 leading-relaxed break-keep"><span class="text-xs font-bold text-gray-400 uppercase tracking-widest mr-2">Cog</span>${cog}</p>
                         </div>
                     `;
-                    listEl.appendChild(item);
+                    listContainer.appendChild(item);
+                    delay++;
                 });
-            }
+            });
+
+            // 스크롤 맨 위로 이동
+            viewList.scrollTop = 0;
         }
 
-        backBtn.addEventListener('click', () => {
-            modalOverlay.classList.remove('hidden');
-            setTimeout(() => {
-                modalOverlay.classList.remove('opacity-0');
-                modalContent.classList.remove('scale-95');
-            }, 10);
-        });
-
-        btnModalCancel.addEventListener('click', () => {
-            modalOverlay.classList.add('opacity-0');
-            modalContent.classList.add('scale-95');
-            setTimeout(() => {
-                modalOverlay.classList.add('hidden');
-            }, 200);
-        });
-
-        btnModalConfirm.addEventListener('click', () => {
-            modalOverlay.classList.add('opacity-0');
-            modalContent.classList.add('scale-95');
-            setTimeout(() => {
-                modalOverlay.classList.add('hidden');
-                switchView('view-menu');
-            }, 200);
-        });
-
-        btnHome.addEventListener('click', () => {
-            switchView('view-menu');
-        });
-
-        // Initialize App
-        window.onload = initMenu;
+        // Start App
+        document.addEventListener('DOMContentLoaded', initApp);
 
     </script>
 </body>
